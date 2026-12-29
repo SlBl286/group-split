@@ -19,16 +19,13 @@ export default async function LoginPage() {
       <div className="absolute top-4 right-4">
         <ThemeToggle />
       </div>
-      <div className="absolute inset-0 -z-10 [background:radial-gradient(ellipse_at_top,_var(--tw-gradient-stops))] from-primary/10 via-background to-background" />
 
-      <div className="w-full max-w-sm">
-        <div className="flex flex-col items-center mb-8">
-          <div className="mb-2">
-            <BrandLogo size="lg" href="/" />
-          </div>
-          <h1 className="text-2xl font-bold mt-4">Chào mừng trở lại</h1>
+      <div className="w-full max-w-[400px]">
+        <div className="flex flex-col items-center mb-7 text-center">
+          <BrandLogo size="lg" href="/" />
+          <h1 className="text-2xl font-bold tracking-tight mt-5">Chào mừng trở lại</h1>
           <p className="text-muted-foreground text-sm mt-1">
-            Đăng nhập để tiếp tục
+            Đăng nhập để quản lý chi tiêu nhóm của bạn
           </p>
         </div>
 

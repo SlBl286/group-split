@@ -2,7 +2,6 @@
 
 import { useRouter, usePathname, useSearchParams } from "next/navigation";
 import { DateRangePicker } from "@/components/ui/date-range-picker";
-import { Button } from "@/components/ui/button";
 import { DateRange } from "react-day-picker";
 import { format, subDays, subMonths, startOfMonth, endOfMonth } from "date-fns";
 import { cn } from "@/lib/utils";
@@ -12,12 +11,19 @@ interface DashboardFiltersProps {
   to?: string;
 }
 
+const PRESETS = [
+  { id: "today", label: "Hôm nay" },
+  { id: "7days", label: "7 ngày" },
+  { id: "30days", label: "30 ngày" },
+  { id: "thisMonth", label: "Tháng này" },
+  { id: "lastMonth", label: "Tháng trước" },
+];
+
 export function DashboardFilters({ from, to }: DashboardFiltersProps) {
   const router = useRouter();
   const pathname = usePathname();
   const searchParams = useSearchParams();
 
-  // Chuyển string sang Date cho DateRangePicker
   const value: DateRange | undefined =
     from && to
       ? {
@@ -55,10 +61,11 @@ export function DashboardFilters({ from, to }: DashboardFiltersProps) {
       case "thisMonth":
         range = { from: startOfMonth(today), to: endOfMonth(today) };
         break;
-      case "lastMonth":
+      case "lastMonth": {
         const lastMonth = subMonths(today, 1);
         range = { from: startOfMonth(lastMonth), to: endOfMonth(lastMonth) };
         break;
+      }
       default:
         range = undefined;
     }
@@ -66,7 +73,6 @@ export function DashboardFilters({ from, to }: DashboardFiltersProps) {
     updateRange(range);
   };
 
-  // Xác định nút preset nào đang active
   const isPresetActive = (preset: string) => {
     const today = new Date();
     let pFrom = "";
@@ -89,79 +95,39 @@ export function DashboardFilters({ from, to }: DashboardFiltersProps) {
         pFrom = format(startOfMonth(today), "yyyy-MM-dd");
         pTo = format(endOfMonth(today), "yyyy-MM-dd");
         break;
-      case "lastMonth":
+      case "lastMonth": {
         const lastMonth = subMonths(today, 1);
         pFrom = format(startOfMonth(lastMonth), "yyyy-MM-dd");
         pTo = format(endOfMonth(lastMonth), "yyyy-MM-dd");
         break;
+      }
     }
 
     return from === pFrom && to === pTo;
   };
 
   return (
-    <div className="flex flex-col sm:flex-row gap-2 sm:items-center justify-between bg-card p-4 rounded-xl border shadow-sm">
-      <div className="flex flex-wrap gap-1.5">
-        <Button
-          variant="outline"
-          size="sm"
-          onClick={() => setPreset("today")}
-          className={cn(
-            "text-xs h-8 px-3 cursor-pointer",
-            isPresetActive("today") &&
-              "bg-primary text-primary-foreground hover:bg-primary/90"
-          )}
-        >
-          Hôm nay
-        </Button>
-        <Button
-          variant="outline"
-          size="sm"
-          onClick={() => setPreset("7days")}
-          className={cn(
-            "text-xs h-8 px-3 cursor-pointer",
-            isPresetActive("7days") &&
-              "bg-primary text-primary-foreground hover:bg-primary/90"
-          )}
-        >
-          7 ngày qua
-        </Button>
-        <Button
-          variant="outline"
-          size="sm"
-          onClick={() => setPreset("30days")}
-          className={cn(
-            "text-xs h-8 px-3 cursor-pointer",
-            isPresetActive("30days") &&
-              "bg-primary text-primary-foreground hover:bg-primary/90"
-          )}
-        >
-          30 ngày qua
-        </Button>
-        <Button
-          variant="outline"
-          size="sm"
-          onClick={() => setPreset("thisMonth")}
-          className={cn(
-            "text-xs h-8 px-3 cursor-pointer",
-            isPresetActive("thisMonth") &&
-              "bg-primary text-primary-foreground hover:bg-primary/90"
-          )}
-        >
-          Tháng này
-        </Button>
-        <Button
-          variant="outline"
-          size="sm"
-          onClick={() => setPreset("lastMonth")}
-          className={cn(
-            "text-xs h-8 px-3 cursor-pointer",
-            isPresetActive("lastMonth") &&
-              "bg-primary text-primary-foreground hover:bg-primary/90"
-          )}
-        >
-          Tháng trước
-        </Button>
+    <div className="flex flex-col sm:flex-row gap-2.5 sm:items-center">
+      {/* iOS Segmented Pill Bar */}
+      <div className="inline-flex flex-wrap items-center gap-0.5 p-1 rounded-xl bg-muted/90 border border-border/60">
+        {PRESETS.map((preset) => {
+          const active = isPresetActive(preset.id);
+          return (
+            <button
+              key={preset.id}
+              type="button"
+              onClick={() => setPreset(preset.id)}
+              className={cn(
+                "px-3 py-1.5 rounded-[9px] text-xs font-medium transition-all duration-150 cursor-pointer select-none",
+                active
+                  ? "bg-card text-foreground font-semibold shadow-xs"
+                  : "text-muted-foreground hover:text-foreground"
+              )}
+            >
+              {preset.label}
+            </button>
+          );
+        })}
       </div>
 
       <DateRangePicker

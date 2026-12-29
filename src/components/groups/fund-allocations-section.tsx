@@ -206,19 +206,19 @@ export function FundAllocationsSection({
   }, [selectedMemberId, members]);
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-5 animate-enter">
       {/* Header card with action */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 bg-card border rounded-2xl p-4 sm:p-5 shadow-sm">
-        <div className="space-y-1">
-          <div className="flex items-center gap-2">
-            <div className="h-9 w-9 rounded-xl bg-amber-500/10 text-amber-600 dark:text-amber-400 flex items-center justify-center font-bold">
+      <Card className="p-0">
+        <CardContent className="p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+          <div className="flex items-center gap-3">
+            <div className="h-10 w-10 rounded-2xl bg-primary/10 text-primary flex items-center justify-center shrink-0">
               <Coins className="h-5 w-5" />
             </div>
             <div>
-              <h2 className="text-lg font-bold tracking-tight flex items-center gap-2">
+              <h2 className="text-base font-semibold tracking-tight flex items-center gap-2">
                 Lịch sử cấp quỹ
                 {batches.length > 0 && (
-                  <Badge variant="secondary" className="text-xs bg-amber-500/10 text-amber-600 border-amber-500/20 font-bold">
+                  <Badge variant="secondary" className="text-xs font-medium tnum">
                     {batches.length} đợt
                   </Badge>
                 )}
@@ -228,19 +228,19 @@ export function FundAllocationsSection({
               </p>
             </div>
           </div>
-        </div>
 
-        {isFundManager && (
-          <Button
-            onClick={() => setIsFormOpen(true)}
-            size="default"
-            className="gap-2 font-bold shadow-md rounded-xl bg-amber-600 hover:bg-amber-700 text-white dark:bg-amber-600 dark:hover:bg-amber-700 shrink-0 cursor-pointer self-start sm:self-auto"
-          >
-            <Plus className="h-4 w-4" />
-            <span>Cấp tiền quỹ</span>
-          </Button>
-        )}
-      </div>
+          {isFundManager && (
+            <Button
+              onClick={() => setIsFormOpen(true)}
+              size="default"
+              className="gap-1.5 font-semibold shrink-0 cursor-pointer self-start sm:self-auto"
+            >
+              <Plus className="h-4 w-4" />
+              <span>Cấp tiền quỹ</span>
+            </Button>
+          )}
+        </CardContent>
+      </Card>
 
       {/* Summary statistics */}
       {batches.length > 0 && (

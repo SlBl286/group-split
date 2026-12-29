@@ -184,107 +184,98 @@ export function GroupFundSection({
   }
 
   return (
-    <div className="space-y-6">
-      {/* Thẻ hiển thị Số dư Quỹ chung của nhóm */}
-      <Card
-        className={`border-0 shadow-sm transition-all overflow-hidden ${
-          currentFundBalance > 0
-            ? "bg-gradient-to-br from-amber-500/15 via-amber-500/5 to-card dark:from-amber-500/20 dark:via-amber-500/10"
-            : currentFundBalance < 0
-            ? "bg-gradient-to-br from-rose-500/15 via-rose-500/5 to-card dark:from-rose-500/20 dark:via-rose-500/10"
-            : "bg-gradient-to-br from-blue-500/10 via-blue-500/5 to-card dark:from-blue-500/20"
-        }`}
-      >
-        <CardContent className="p-5 sm:p-6 space-y-5">
-          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-            <div className="space-y-1">
-              <div className="flex items-center gap-2">
-                <span className="p-2 rounded-xl bg-amber-500/15 text-amber-600 dark:text-amber-400">
-                  <Wallet className="h-5 w-5" />
-                </span>
-                <span className="text-xs font-bold uppercase tracking-wider text-muted-foreground">
-                  Số dư Quỹ nhóm hiện tại
-                </span>
-              </div>
-              <p
-                className={`text-3xl sm:text-4xl font-black tracking-tight font-mono ${
-                  currentFundBalance > 0
-                    ? "text-amber-600 dark:text-amber-400"
-                    : currentFundBalance < 0
-                    ? "text-rose-600 dark:text-rose-400"
-                    : "text-foreground"
-                }`}
-              >
-                {formatVND(currentFundBalance)}
-              </p>
-              <p className="text-xs text-muted-foreground font-medium pt-0.5">
-                {currentFundBalance > 0
-                  ? "Quỹ đang dồi dào, sẵn sàng cho các hoạt động và hoá đơn chi chung 🎉"
+    <div className="space-y-6 animate-enter">
+      {/* Signature Fintech Hero Card for Group Fund */}
+      <div className="rounded-[24px] fintech-hero p-5 sm:p-7 space-y-5">
+        <div className="relative z-10 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+          <div className="space-y-1.5">
+            <div className="flex items-center gap-2">
+              <span className="w-7 h-7 rounded-xl bg-white/10 text-amber-300 flex items-center justify-center">
+                <Wallet className="h-4 w-4" />
+              </span>
+              <span className="text-[11px] font-semibold uppercase tracking-wider text-slate-300/85">
+                Số dư Quỹ nhóm hiện tại
+              </span>
+            </div>
+            <p
+              className={`text-3xl sm:text-[2.5rem] font-bold tracking-tight leading-none tnum ${
+                currentFundBalance > 0
+                  ? "text-emerald-300"
                   : currentFundBalance < 0
-                  ? "⚠️ Quỹ nhóm đang âm tiền, các thành viên vui lòng góp thêm quỹ!"
-                  : "Quỹ hiện đang ở mức 0đ. Hãy bắt đầu đóng góp để tạo nguồn quỹ hoạt động!"}
-              </p>
-            </div>
-
-            <div className="flex flex-wrap items-center gap-2 sm:self-center">
-              <Button
-                onClick={() => {
-                  setSelectedContributionForQr(null);
-                  setIsContributeOpen(true);
-                }}
-                size="lg"
-                className="gap-2 font-bold shadow-md rounded-xl bg-amber-600 hover:bg-amber-700 text-white cursor-pointer h-11 px-5"
-              >
-                <Plus className="h-5 w-5" />
-                <span>Góp quỹ ngay</span>
-              </Button>
-            </div>
+                  ? "text-rose-300"
+                  : "text-white"
+              }`}
+            >
+              {formatVND(currentFundBalance)}
+            </p>
+            <p className="text-xs text-slate-300/80 pt-0.5">
+              {currentFundBalance > 0
+                ? "Quỹ đang sẵn sàng cho các hoạt động và hóa đơn chi chung"
+                : currentFundBalance < 0
+                ? "Quỹ nhóm đang âm — các thành viên vui lòng góp thêm quỹ"
+                : "Quỹ hiện đang ở mức 0đ. Hãy bắt đầu đóng góp để tạo nguồn quỹ."}
+            </p>
           </div>
 
-          {/* Cảnh báo nếu quỹ bị âm */}
-          {currentFundBalance < 0 && (
-            <div className="p-3.5 rounded-xl bg-rose-500/10 border border-rose-500/20 text-rose-700 dark:text-rose-300 text-xs flex items-center gap-2.5">
-              <AlertTriangle className="h-4 w-4 shrink-0 text-rose-600 dark:text-rose-400" />
-              <p className="leading-relaxed">
-                Số tiền chi tiêu đã vượt quá số tiền thành viên đóng góp. Vui lòng bấm <strong>"Góp quỹ ngay"</strong> để bổ sung tiền vào quỹ.
-              </p>
-            </div>
-          )}
-
-          {/* 3 Thống kê chi tiết */}
-          <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 pt-2 border-t border-border/50">
-            <div className="p-3 rounded-xl bg-card/60 backdrop-blur-xs border border-border/60">
-              <p className="text-[11px] text-muted-foreground font-medium flex items-center gap-1.5">
-                <ArrowUpRight className="h-3.5 w-3.5 text-emerald-500" />
-                Tổng tiền đã nộp vào quỹ
-              </p>
-              <p className="text-base sm:text-lg font-bold font-mono text-emerald-600 dark:text-emerald-400 mt-0.5">
-                +{formatVND(totalContributed)}
-              </p>
-            </div>
-
-            <div className="p-3 rounded-xl bg-card/60 backdrop-blur-xs border border-border/60">
-              <p className="text-[11px] text-muted-foreground font-medium flex items-center gap-1.5">
-                <ArrowDownRight className="h-3.5 w-3.5 text-rose-500" />
-                Tổng tiền đã chi từ quỹ
-              </p>
-              <p className="text-base sm:text-lg font-bold font-mono text-rose-600 dark:text-rose-400 mt-0.5">
-                -{formatVND(totalFundExpenses)}
-              </p>
-            </div>
-
-            <div className="p-3 rounded-xl bg-card/60 backdrop-blur-xs border border-border/60">
-              <p className="text-[11px] text-muted-foreground font-medium flex items-center gap-1.5">
-                <ShieldCheck className="h-3.5 w-3.5 text-blue-500" />
-                Người quản lý & giữ quỹ
-              </p>
-              <p className="text-sm font-bold text-foreground mt-0.5 truncate">
-                {owner.displayName} {isOwner && "(Trưởng nhóm)"}
-              </p>
-            </div>
+          <div className="flex flex-wrap items-center gap-2 sm:self-center">
+            <Button
+              onClick={() => {
+                setSelectedContributionForQr(null);
+                setIsContributeOpen(true);
+              }}
+              size="lg"
+              className="gap-2 font-semibold rounded-xl bg-white text-slate-900 hover:bg-slate-100 shadow-sm cursor-pointer h-11 px-5"
+            >
+              <Plus className="h-4 w-4" />
+              <span>Góp quỹ ngay</span>
+            </Button>
           </div>
-        </CardContent>
-      </Card>
+        </div>
+
+        {/* Cảnh báo nếu quỹ bị âm */}
+        {currentFundBalance < 0 && (
+          <div className="relative z-10 p-3.5 rounded-2xl bg-rose-500/20 border border-rose-400/30 text-rose-100 text-xs flex items-center gap-2.5">
+            <AlertTriangle className="h-4 w-4 shrink-0 text-rose-300" />
+            <p className="leading-relaxed">
+              Số tiền chi tiêu đã vượt quá số tiền thành viên đóng góp. Vui lòng bấm{" "}
+              <strong>&quot;Góp quỹ ngay&quot;</strong> để bổ sung tiền vào quỹ.
+            </p>
+          </div>
+        )}
+
+        {/* 3 Frosted Summary Tiles */}
+        <div className="relative z-10 grid grid-cols-1 sm:grid-cols-3 gap-3 pt-2 border-t border-white/10">
+          <div className="p-3.5 rounded-2xl bg-white/[0.07] border border-white/[0.09] backdrop-blur-md">
+            <p className="text-[11px] text-slate-300/80 font-medium flex items-center gap-1.5">
+              <ArrowUpRight className="h-3.5 w-3.5 text-emerald-300" />
+              Tổng đã nộp vào quỹ
+            </p>
+            <p className="text-base sm:text-lg font-bold text-emerald-300 tnum mt-1">
+              +{formatVND(totalContributed)}
+            </p>
+          </div>
+
+          <div className="p-3.5 rounded-2xl bg-white/[0.07] border border-white/[0.09] backdrop-blur-md">
+            <p className="text-[11px] text-slate-300/80 font-medium flex items-center gap-1.5">
+              <ArrowDownRight className="h-3.5 w-3.5 text-rose-300" />
+              Tổng đã chi từ quỹ
+            </p>
+            <p className="text-base sm:text-lg font-bold text-rose-300 tnum mt-1">
+              -{formatVND(totalFundExpenses)}
+            </p>
+          </div>
+
+          <div className="p-3.5 rounded-2xl bg-white/[0.07] border border-white/[0.09] backdrop-blur-md">
+            <p className="text-[11px] text-slate-300/80 font-medium flex items-center gap-1.5">
+              <ShieldCheck className="h-3.5 w-3.5 text-sky-300" />
+              Người quản lý quỹ
+            </p>
+            <p className="text-sm font-semibold text-white mt-1.5 truncate">
+              {owner.displayName} {isOwner && "(Trưởng nhóm)"}
+            </p>
+          </div>
+        </div>
+      </div>
 
       {/* Tabs Lịch sử Quỹ nhóm: Lịch sử Góp quỹ & Lịch sử Chi tiêu */}
       <Tabs defaultValue="contributions" className="space-y-4">

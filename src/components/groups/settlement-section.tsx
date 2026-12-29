@@ -1,26 +1,28 @@
 "use client";
 
-import { useState, useEffect, useRef } from "react";
+import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
-import { Separator } from "@/components/ui/separator";
 import { DateRangePicker } from "@/components/ui/date-range-picker";
 import { DateRange } from "react-day-picker";
-import {
-  Dialog,
-  DialogContent,
-  DialogDescription,
-  DialogHeader,
-  DialogTitle,
-} from "@/components/ui/dialog";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { cn } from "@/lib/utils";
 import { toast } from "sonner";
 import { formatVND, formatDate, getInitials } from "@/lib/utils/format";
-import { ArrowRight, CheckCircle2, Clock, Loader2, QrCode, Copy, Check, Banknote, HelpCircle, Calendar, ArrowLeft, ChevronDown, FileText } from "lucide-react";
+import {
+  ArrowRight,
+  CheckCircle2,
+  Clock,
+  Loader2,
+  Check,
+  Calendar,
+  ArrowLeft,
+  ChevronDown,
+  FileText,
+} from "lucide-react";
 import type { DebtEntry } from "@/lib/debt-calculator";
 import { DebtBreakdownDialog } from "./debt-breakdown-dialog";
 
@@ -87,8 +89,6 @@ interface SettlementSectionProps {
   }>;
 }
 
-
-
 export function SettlementSection({
   debts,
   groupId,
@@ -113,7 +113,11 @@ export function SettlementSection({
 
   const filteredSettlements = visibleSettlements.filter((s) => {
     if (!s) return false;
-    if (selectedMemberId !== "all" && s.fromUserId !== selectedMemberId && s.toUserId !== selectedMemberId) {
+    if (
+      selectedMemberId !== "all" &&
+      s.fromUserId !== selectedMemberId &&
+      s.toUserId !== selectedMemberId
+    ) {
       return false;
     }
     const sTime = new Date(s.createdAt).getTime();
@@ -128,12 +132,10 @@ export function SettlementSection({
     return true;
   });
 
-  // Sort by date newest first
   const sortedSettlements = [...filteredSettlements].sort(
     (a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime()
   );
 
-  // Pagination config
   const itemsPerPage = 10;
   const totalPages = Math.ceil(sortedSettlements.length / itemsPerPage);
   const paginatedSettlements = sortedSettlements.slice(
@@ -141,7 +143,6 @@ export function SettlementSection({
     currentPage * itemsPerPage
   );
 
-  // Group by Month function
   const groupSettlementsByMonth = (list: Settlement[]) => {
     const groups: Record<string, Settlement[]> = {};
     for (const s of list) {
@@ -159,25 +160,18 @@ export function SettlementSection({
   };
 
   const groupedSettlements = groupSettlementsByMonth(paginatedSettlements);
-
   const otherDebts = (debts || []).filter((d) => d && d.fromUserId !== currentUserId);
 
-  const selectedMemberName = selectedMemberId !== "all"
-    ? (members || []).find((m) => m?.userId === selectedMemberId)?.user?.displayName || null
-    : null;
+  const selectedMemberName =
+    selectedMemberId !== "all"
+      ? (members || []).find((m) => m?.userId === selectedMemberId)?.user?.displayName || null
+      : null;
 
-
-
-
-
-  // Xác nhận nhận tiền thủ công
   async function confirmSettlement(settlementId: string) {
     setLoadingId(settlementId);
-
-    const res = await fetch(`/api/settlements/[id]/confirm`.replace("[id]", settlementId), {
+    const res = await fetch(`/api/settlements/${settlementId}/confirm`, {
       method: "PATCH",
     });
-
     setLoadingId(null);
 
     if (res.ok) {
@@ -188,15 +182,12 @@ export function SettlementSection({
     }
   }
 
-  // Từ chối yêu cầu thanh toán (chưa nhận được tiền)
   async function rejectSettlement(settlementId: string) {
     setLoadingId(settlementId);
-
     try {
       const res = await fetch(`/api/settlements/${settlementId}`, {
         method: "DELETE",
       });
-
       setLoadingId(null);
 
       if (res.ok) {
@@ -206,40 +197,42 @@ export function SettlementSection({
         const data = await res.json();
         toast.error(data.error || "Có lỗi xảy ra");
       }
-    } catch (err) {
+    } catch {
       setLoadingId(null);
       toast.error("Lỗi kết nối máy chủ");
     }
   }
 
-
-
   return (
-    <div className="space-y-6">
-      {/* Bộ lọc hiển thị */}
-      <Card>
-        <CardContent className="pt-4 pb-4 flex flex-col md:flex-row gap-4 items-start md:items-center justify-between">
-          <div className="text-left w-full md:w-auto space-y-0.5">
-            <h4 className="font-bold text-sm flex items-center gap-1.5">
-              <Calendar className="h-4 w-4 text-primary" />
-              Bộ lọc dữ liệu
+    <div className="space-y-5">
+      {/* Filter Bar */}
+      <Card className="p-0">
+        <CardContent className="p-4 flex flex-col md:flex-row gap-3 items-start md:items-center justify-between">
+          <div className="space-y-0.5">
+            <h4 className="font-semibold text-sm flex items-center gap-1.5 text-foreground">
+              <Calendar className="h-4 w-4 text-muted-foreground" />
+              Lọc lịch sử thanh toán
             </h4>
-            <p className="text-[11px] text-muted-foreground">Lọc lịch sử thanh toán của nhóm</p>
+            <p className="text-xs text-muted-foreground">
+              Theo thành viên hoặc khoảng thời gian
+            </p>
           </div>
-          <div className="flex flex-col sm:flex-row gap-3 w-full md:w-auto items-stretch sm:items-center justify-start md:justify-end">
-            {/* Lọc theo thành viên */}
-            <div className="w-full sm:w-[180px] shrink-0">
+          <div className="flex flex-col sm:flex-row gap-2.5 w-full md:w-auto items-stretch sm:items-center">
+            <div className="w-full sm:w-[185px] shrink-0">
               <Popover>
                 <PopoverTrigger
                   className={cn(
-                    buttonVariants({ variant: "outline" }),
-                    "w-full sm:w-[180px] justify-between text-left font-normal h-9 text-xs select-none cursor-pointer"
+                    buttonVariants({ variant: "outline", size: "sm" }),
+                    "w-full sm:w-[185px] justify-between text-left font-normal h-9 text-xs select-none cursor-pointer"
                   )}
                 >
                   <span className="truncate">{selectedMemberName || "Tất cả thành viên"}</span>
                   <ChevronDown className="h-4 w-4 opacity-50 shrink-0" />
                 </PopoverTrigger>
-                <PopoverContent className="w-[180px] p-1 z-50 bg-popover border border-border shadow-md rounded-lg" align="start">
+                <PopoverContent
+                  className="w-[185px] p-1 z-50 bg-popover border border-border shadow-lg rounded-xl"
+                  align="start"
+                >
                   <div className="flex flex-col gap-0.5">
                     <button
                       onClick={() => {
@@ -247,8 +240,8 @@ export function SettlementSection({
                         setCurrentPage(1);
                       }}
                       className={cn(
-                        "flex items-center justify-between text-xs px-2.5 py-2 rounded-md hover:bg-muted text-left transition-colors cursor-pointer w-full select-none",
-                        selectedMemberId === "all" && "bg-primary/10 text-primary font-medium hover:bg-primary/15"
+                        "flex items-center justify-between text-xs px-2.5 py-2 rounded-lg hover:bg-muted text-left transition-colors cursor-pointer w-full",
+                        selectedMemberId === "all" && "bg-primary/10 text-primary font-semibold"
                       )}
                     >
                       <span>Tất cả thành viên</span>
@@ -262,8 +255,8 @@ export function SettlementSection({
                           setCurrentPage(1);
                         }}
                         className={cn(
-                          "flex items-center justify-between text-xs px-2.5 py-2 rounded-md hover:bg-muted text-left transition-colors cursor-pointer w-full select-none",
-                          selectedMemberId === m.userId && "bg-primary/10 text-primary font-medium hover:bg-primary/15"
+                          "flex items-center justify-between text-xs px-2.5 py-2 rounded-lg hover:bg-muted text-left transition-colors cursor-pointer w-full",
+                          selectedMemberId === m.userId && "bg-primary/10 text-primary font-semibold"
                         )}
                       >
                         <span className="truncate pr-2">{m.user.displayName}</span>
@@ -275,10 +268,12 @@ export function SettlementSection({
               </Popover>
             </div>
 
-            {/* Lọc theo thời gian */}
             <DateRangePicker
               value={dateRange}
-              onChange={(range) => { setDateRange(range); setCurrentPage(1); }}
+              onChange={(range) => {
+                setDateRange(range);
+                setCurrentPage(1);
+              }}
               placeholder="Chọn khoảng ngày"
             />
 
@@ -291,175 +286,226 @@ export function SettlementSection({
                   setSelectedMemberId("all");
                   setCurrentPage(1);
                 }}
-                className="h-8 text-xs text-destructive hover:bg-destructive/5 shrink-0 self-start sm:self-auto"
+                className="text-xs text-destructive hover:bg-destructive/10 shrink-0 self-start sm:self-auto"
               >
-                Xoá lọc
+                Xóa lọc
               </Button>
             )}
           </div>
         </CardContent>
       </Card>
 
-
-
-      {/* Pending debts */}
-      <Card>
-        <CardContent className="pt-4 space-y-3">
-          <h3 className="font-semibold text-sm">Cần thanh toán</h3>
+      {/* Pending debts among other members */}
+      <Card className="p-0 overflow-hidden">
+        <div className="px-5 pt-4 pb-3 border-b border-border/60 flex items-center justify-between">
+          <h3 className="font-semibold text-sm text-foreground">Các khoản cần thanh toán trong nhóm</h3>
+          <Badge variant="secondary" className="text-xs font-medium tnum">
+            {otherDebts.length} khoản
+          </Badge>
+        </div>
+        <CardContent className="p-0">
           {otherDebts.length === 0 ? (
-            <div className="text-center py-8">
-              <CheckCircle2 className="h-10 w-10 mx-auto mb-2 text-emerald-500 opacity-50" />
-              <p className="text-sm text-muted-foreground">
-                Mọi người đã hạch toán sạch! 🎉
+            <div className="text-center py-10 px-4">
+              <CheckCircle2 className="h-9 w-9 mx-auto mb-2 text-positive opacity-60" />
+              <p className="text-sm font-medium text-foreground">Mọi người đã hạch toán sạch</p>
+              <p className="text-xs text-muted-foreground mt-0.5">
+                Hiện không còn khoản nợ chéo nào giữa các thành viên khác.
               </p>
             </div>
           ) : (
-            otherDebts.map((debt) => {
-              const key = `${debt.fromUserId}-${debt.toUserId}`;
-              const hasPending = visibleSettlements.some(
-                (s) =>
-                  s.fromUserId === debt.fromUserId &&
-                  s.toUserId === debt.toUserId &&
-                  !s.isConfirmed
-              );
-                  const fromMember = members.find((m) => m.userId === debt.fromUserId);
-                  const toMember = members.find((m) => m.userId === debt.toUserId);
-                  const fromAvatar = fromMember?.user.avatar;
-                  const toAvatar = toMember?.user.avatar;
+            <div className="divide-y divide-border/60">
+              {otherDebts.map((debt) => {
+                const key = `${debt.fromUserId}-${debt.toUserId}`;
+                const hasPending = visibleSettlements.some(
+                  (s) =>
+                    s.fromUserId === debt.fromUserId &&
+                    s.toUserId === debt.toUserId &&
+                    !s.isConfirmed
+                );
+                const fromMember = members.find((m) => m.userId === debt.fromUserId);
+                const toMember = members.find((m) => m.userId === debt.toUserId);
 
-                  return (
-                    <div
-                      key={key}
-                      className="flex flex-col sm:flex-row sm:items-center gap-3 p-4 rounded-xl border border-border/50 bg-muted/20 text-xs"
-                    >
-                      <div className="flex items-center gap-2 flex-1 min-w-0">
-                        <Avatar className="h-8 w-8 shrink-0">
-                          {fromAvatar && (
-                            <AvatarImage src={fromAvatar} alt={debt.fromUserName} className="object-cover" />
-                          )}
-                          <AvatarFallback className={`text-xs ${debt.fromUserId === currentUserId ? "bg-blue-500/20 text-blue-600 dark:text-blue-400" : ""}`}>
-                            {getInitials(debt.fromUserName)}
-                          </AvatarFallback>
-                        </Avatar>
-                        <ArrowRight className="h-4 w-4 text-muted-foreground shrink-0" />
-                        <Avatar className="h-8 w-8 shrink-0">
-                          {toAvatar && (
-                            <AvatarImage src={toAvatar} alt={debt.toUserName} className="object-cover" />
-                          )}
-                          <AvatarFallback className={`text-xs ${debt.toUserId === currentUserId ? "bg-blue-500/20 text-blue-600 dark:text-blue-400" : ""}`}>
-                            {getInitials(debt.toUserName)}
-                          </AvatarFallback>
-                        </Avatar>
-                    <div className="min-w-0">
-                      <p className="text-sm font-medium truncate">
-                        <span className={debt.fromUserId === currentUserId ? "text-blue-600 dark:text-blue-400 font-bold" : ""}>
-                          {debt.fromUserId === currentUserId ? "Bạn" : debt.fromUserName}
-                        </span>
-                        {" → "}
-                        <span className={debt.toUserId === currentUserId ? "text-blue-600 dark:text-blue-400 font-bold" : ""}>
-                          {debt.toUserId === currentUserId ? "Bạn" : debt.toUserName}
-                        </span>
-                      </p>
-                      <p className="text-xs text-muted-foreground">
-                        Cần thanh toán
-                      </p>
+                return (
+                  <div
+                    key={key}
+                    className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 px-5 py-3.5 hover:bg-muted/35 transition-colors"
+                  >
+                    <div className="flex items-center gap-2.5 flex-1 min-w-0">
+                      <Avatar className="h-8 w-8 shrink-0 border border-border/70">
+                        {fromMember?.user.avatar && (
+                          <AvatarImage
+                            src={fromMember.user.avatar}
+                            alt={debt.fromUserName}
+                            className="object-cover"
+                          />
+                        )}
+                        <AvatarFallback className="text-xs font-semibold">
+                          {getInitials(debt.fromUserName)}
+                        </AvatarFallback>
+                      </Avatar>
+                      <ArrowRight className="h-3.5 w-3.5 text-muted-foreground shrink-0" />
+                      <Avatar className="h-8 w-8 shrink-0 border border-border/70">
+                        {toMember?.user.avatar && (
+                          <AvatarImage
+                            src={toMember.user.avatar}
+                            alt={debt.toUserName}
+                            className="object-cover"
+                          />
+                        )}
+                        <AvatarFallback className="text-xs font-semibold">
+                          {getInitials(debt.toUserName)}
+                        </AvatarFallback>
+                      </Avatar>
+                      <div className="min-w-0">
+                        <p className="text-sm font-medium truncate">
+                          <span
+                            className={
+                              debt.fromUserId === currentUserId
+                                ? "text-primary font-semibold"
+                                : "font-semibold text-foreground"
+                            }
+                          >
+                            {debt.fromUserId === currentUserId ? "Bạn" : debt.fromUserName}
+                          </span>
+                          <span className="text-muted-foreground mx-1.5">→</span>
+                          <span
+                            className={
+                              debt.toUserId === currentUserId
+                                ? "text-primary font-semibold"
+                                : "font-semibold text-foreground"
+                            }
+                          >
+                            {debt.toUserId === currentUserId ? "Bạn" : debt.toUserName}
+                          </span>
+                        </p>
+                        <p className="text-xs text-muted-foreground">Cần chuyển khoản</p>
+                      </div>
+                    </div>
+
+                    <div className="flex items-center gap-2.5 self-end sm:self-center shrink-0">
+                      <span className="text-sm font-bold text-foreground tnum">
+                        {formatVND(debt.amount)}
+                      </span>
+                      <Button
+                        variant="outline"
+                        size="sm"
+                        onClick={() => setBreakdownDebt(debt)}
+                        className="h-8 px-2.5 text-xs gap-1"
+                        title="Xem chi tiết các hóa đơn cấu thành khoản nợ"
+                      >
+                        <FileText className="h-3.5 w-3.5 text-muted-foreground" />
+                        Chi tiết
+                      </Button>
+                      {hasPending && (
+                        <Badge
+                          variant="secondary"
+                          className="gap-1 font-semibold text-xs bg-pending/15 text-amber-700 dark:text-amber-300 border-none h-8 px-2.5"
+                        >
+                          <Clock className="h-3.5 w-3.5" />
+                          Chờ duyệt
+                        </Badge>
+                      )}
                     </div>
                   </div>
-                  <div className="flex items-center gap-2 sm:shrink-0">
-                    <Button
-                      variant="outline"
-                      size="sm"
-                      onClick={() => setBreakdownDebt(debt)}
-                      className="h-7 px-2 text-[11px] font-semibold gap-1 text-muted-foreground hover:text-foreground cursor-pointer"
-                      title="Xem chi tiết các hóa đơn cấu thành khoản nợ"
-                    >
-                      <FileText className="h-3.5 w-3.5" />
-                      <span>Chi tiết</span>
-                    </Button>
-                    <Badge
-                      variant="outline"
-                      className="text-sm px-3 py-1"
-                    >
-                      {formatVND(debt.amount)}
-                    </Badge>
-                    {hasPending && (
-                      <Badge
-                        variant="outline"
-                        className="gap-1 font-bold text-xs bg-amber-500/10 text-amber-600 border border-amber-500/20 opacity-100 h-7"
-                      >
-                        <Clock className="h-3.5 w-3.5 animate-pulse" />
-                        Đã chuyển (Chờ duyệt)
-                      </Badge>
-                    )}
-                  </div>
-                </div>
-              );
-            })
+                );
+              })}
+            </div>
           )}
         </CardContent>
       </Card>
 
-      {/* Settlement history */}
+      {/* Settlement History */}
       {filteredSettlements.length > 0 && (
-        <Card>
-          <CardContent className="pt-4 space-y-4">
-            <h3 className="font-semibold text-sm">Lịch sử thanh toán</h3>
-            
-            <div className="space-y-6">
-              {Object.entries(groupedSettlements).map(([monthHeader, list]) => (
-                <div key={monthHeader} className="space-y-3">
-                  <div className="flex items-center gap-2 px-1 py-1">
-                    <span className="text-xs font-bold uppercase tracking-wider text-muted-foreground bg-muted px-2.5 py-1 rounded-md">
-                      {monthHeader}
-                    </span>
-                    <div className="h-px bg-border flex-1" />
-                  </div>
+        <div className="space-y-4">
+          <div className="flex items-center justify-between px-1">
+            <h3 className="font-semibold text-sm text-foreground">Lịch sử thanh toán</h3>
+            <span className="text-xs text-muted-foreground tnum">
+              {filteredSettlements.length} giao dịch
+            </span>
+          </div>
 
+          {Object.entries(groupedSettlements).map(([monthHeader, list]) => (
+            <div key={monthHeader} className="space-y-2">
+              <p className="text-xs font-semibold uppercase tracking-wider text-muted-foreground px-1">
+                {monthHeader}
+              </p>
+              <Card className="p-0 overflow-hidden">
+                <div className="divide-y divide-border/60">
                   {list.map((s) => (
                     <div
                       key={s.id}
-                      className="flex flex-col sm:flex-row sm:items-center gap-2 p-3 rounded-lg bg-muted/50 text-xs"
+                      className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 px-5 py-3.5 hover:bg-muted/35 transition-colors"
                     >
-                      <div className="flex items-center gap-2 flex-1">
-                        <div className="flex items-center gap-1">
+                      <div className="flex items-start gap-3 flex-1 min-w-0">
+                        <div
+                          className={`mt-0.5 w-8 h-8 rounded-xl flex items-center justify-center shrink-0 ${
+                            s.isConfirmed
+                              ? "bg-positive/12 text-positive"
+                              : "bg-pending/15 text-amber-600 dark:text-amber-400"
+                          }`}
+                        >
                           {s.isConfirmed ? (
-                            <CheckCircle2 className="h-4 w-4 text-emerald-500 shrink-0" />
+                            <CheckCircle2 className="h-4 w-4" />
                           ) : (
-                            <Clock className="h-4 w-4 text-amber-500 shrink-0" />
+                            <Clock className="h-4 w-4" />
                           )}
                         </div>
                         <div className="min-w-0">
-                          <p className="text-sm">
-                            <span className={`font-semibold ${s.fromUserId === currentUserId ? "text-blue-600 dark:text-blue-400" : ""}`}>
-                              {s.fromUserId === currentUserId ? "Bạn" : (s as any).fromUser?.displayName || s.fromUserName || "Thành viên"}
+                          <p className="text-sm font-medium text-foreground">
+                            <span
+                              className={
+                                s.fromUserId === currentUserId
+                                  ? "text-primary font-semibold"
+                                  : "font-semibold"
+                              }
+                            >
+                              {s.fromUserId === currentUserId
+                                ? "Bạn"
+                                : (s as any).fromUser?.displayName || s.fromUserName || "Thành viên"}
                             </span>
-                            {" → "}
-                            <span className={`font-semibold ${s.toUserId === currentUserId ? "text-blue-600 dark:text-blue-400" : ""}`}>
-                              {s.toUserId === currentUserId ? "Bạn" : (s as any).toUser?.displayName || s.toUserName || "Thành viên"}
-                            </span>
-                            <span className="text-muted-foreground ml-2 font-mono">
-                              {formatVND(s.amount)}
+                            <span className="text-muted-foreground mx-1.5">→</span>
+                            <span
+                              className={
+                                s.toUserId === currentUserId
+                                  ? "text-primary font-semibold"
+                                  : "font-semibold"
+                              }
+                            >
+                              {s.toUserId === currentUserId
+                                ? "Bạn"
+                                : (s as any).toUser?.displayName || s.toUserName || "Thành viên"}
                             </span>
                           </p>
-                          {s.note && <p className="text-[10px] text-muted-foreground mt-0.5">{s.note.replace(/^\[QR_PENDING\]\s*/, "")}</p>}
+                          <div className="flex items-center gap-2 text-xs text-muted-foreground mt-0.5 flex-wrap">
+                            <span className="tnum">{formatDate(s.createdAt)}</span>
+                            {s.note && (
+                              <>
+                                <span>·</span>
+                                <span className="truncate">
+                                  {s.note.replace(/^\[QR_PENDING\]\s*/, "")}
+                                </span>
+                              </>
+                            )}
+                          </div>
                         </div>
                       </div>
-                      <div className="flex items-center gap-2 sm:shrink-0">
-                        <span className="text-xs text-muted-foreground font-mono">
-                          {formatDate(s.createdAt)}
+
+                      <div className="flex items-center gap-2.5 self-end sm:self-center shrink-0">
+                        <span className="text-sm font-bold text-foreground tnum">
+                          {formatVND(s.amount)}
                         </span>
+
                         {!s.isConfirmed && s.toUserId === currentUserId && (
-                          <div className="flex gap-1.5 shrink-0">
+                          <div className="flex items-center gap-1.5">
                             <Button
                               size="sm"
-                              variant="default"
                               onClick={() => confirmSettlement(s.id)}
                               disabled={loadingId === s.id}
-                              className="h-7 px-2.5 text-xs gap-1 font-bold bg-emerald-600 hover:bg-emerald-700 text-white dark:bg-emerald-600 dark:text-white"
+                              className="h-8 px-3 text-xs font-semibold bg-positive hover:bg-positive/90 text-white"
                             >
-                              {loadingId === s.id ? (
-                                <Loader2 className="h-3 w-3 animate-spin" />
-                              ) : null}
+                              {loadingId === s.id && (
+                                <Loader2 className="h-3 w-3 animate-spin mr-1" />
+                              )}
                               Đã nhận
                             </Button>
                             <Button
@@ -467,74 +513,77 @@ export function SettlementSection({
                               variant="outline"
                               onClick={() => rejectSettlement(s.id)}
                               disabled={loadingId === s.id}
-                              className="h-7 px-2.5 text-xs gap-1 font-semibold text-rose-600 hover:text-rose-700 hover:bg-rose-500/10 border-rose-200"
+                              className="h-8 px-2.5 text-xs font-medium text-negative hover:bg-negative/10 border-negative/25"
                             >
-                              Chưa nhận được
+                              Chưa nhận
                             </Button>
                           </div>
                         )}
+
                         {s.isConfirmed && (
-                          <Badge variant="secondary" className="text-xs shrink-0 bg-emerald-500/10 text-emerald-600 border border-emerald-500/20">
-                            Đã nhận tiền
+                          <Badge
+                            variant="secondary"
+                            className="text-xs font-medium bg-positive/12 text-positive border-none"
+                          >
+                            Đã xác nhận
                           </Badge>
                         )}
                       </div>
                     </div>
                   ))}
                 </div>
-              ))}
+              </Card>
             </div>
+          ))}
 
-            {/* Pagination for Settlements */}
-            {totalPages > 1 && (
-              <div className="flex items-center justify-between pt-4 px-1 border-t mt-4">
-                <span className="text-xs text-muted-foreground">
-                  Trang {currentPage} / {totalPages} (Tổng {filteredSettlements.length} giao dịch)
-                </span>
-                <div className="flex items-center gap-2">
-                  <Button
-                    variant="outline"
-                    size="sm"
-                    onClick={() => setCurrentPage((prev) => Math.max(prev - 1, 1))}
-                    disabled={currentPage === 1}
-                    className="h-8 gap-1 font-semibold text-xs"
-                  >
-                    <ArrowLeft className="h-3.5 w-3.5" />
-                    Trang trước
-                  </Button>
-                  <Button
-                    variant="outline"
-                    size="sm"
-                    onClick={() => setCurrentPage((prev) => Math.min(prev + 1, totalPages))}
-                    disabled={currentPage === totalPages}
-                    className="h-8 gap-1 font-semibold text-xs"
-                  >
-                    Trang sau
-                    <ArrowRight className="h-3.5 w-3.5" />
-                  </Button>
-                </div>
+          {totalPages > 1 && (
+            <div className="flex items-center justify-between pt-2 px-1">
+              <span className="text-xs text-muted-foreground tnum">
+                Trang {currentPage} / {totalPages}
+              </span>
+              <div className="flex items-center gap-2">
+                <Button
+                  variant="outline"
+                  size="sm"
+                  onClick={() => setCurrentPage((prev) => Math.max(prev - 1, 1))}
+                  disabled={currentPage === 1}
+                  className="gap-1 text-xs"
+                >
+                  <ArrowLeft className="h-3.5 w-3.5" />
+                  Trước
+                </Button>
+                <Button
+                  variant="outline"
+                  size="sm"
+                  onClick={() => setCurrentPage((prev) => Math.min(prev + 1, totalPages))}
+                  disabled={currentPage === totalPages}
+                  className="gap-1 text-xs"
+                >
+                  Sau
+                  <ArrowRight className="h-3.5 w-3.5" />
+                </Button>
               </div>
-            )}
-          </CardContent>
-        </Card>
+            </div>
+          )}
+        </div>
       )}
 
       {visibleSettlements.length > 0 && filteredSettlements.length === 0 && (
         <Card>
-          <CardContent className="py-8 text-center text-muted-foreground text-xs">
-            Không tìm thấy lịch sử thanh toán khớp với bộ lọc
+          <CardContent className="py-10 text-center text-muted-foreground text-sm">
+            Không tìm thấy lịch sử thanh toán khớp với bộ lọc.
           </CardContent>
         </Card>
       )}
 
-
-
       <DebtBreakdownDialog
         debt={breakdownDebt}
         onClose={() => setBreakdownDebt(null)}
-        expenses={expenses}
-        settlements={settlements}
-        fundAllocations={fundAllocations}
+        ownerId={owner.id}
+        members={members}
+        expenses={expenses as any}
+        settlements={settlements as any}
+        fundAllocations={fundAllocations as any}
       />
     </div>
   );

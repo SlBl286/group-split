@@ -46,15 +46,15 @@ import {
 } from "recharts";
 
 const CHART_COLORS = [
-  "#2563eb", // blue-600
-  "#059669", // emerald-600
-  "#d97706", // amber-600
-  "#7c3aed", // violet-600
-  "#db2777", // pink-600
-  "#0891b2", // cyan-600
-  "#ea580c", // orange-600
-  "#4f46e5", // indigo-600
-  "#64748b", // slate-500
+  "var(--chart-1)",
+  "var(--chart-2)",
+  "var(--chart-3)",
+  "var(--chart-4)",
+  "var(--chart-5)",
+  "#0891b2",
+  "#ea580c",
+  "#4f46e5",
+  "#64748b",
 ];
 
 interface GroupReportSectionProps {
@@ -489,11 +489,11 @@ export function GroupReportSection({
       </div>
 
       {/* Filter Toolbar: Presets & DateRangePicker */}
-      <Card className="border shadow-xs overflow-hidden">
-        <CardContent className="p-4 space-y-3">
+      <Card className="p-0 overflow-hidden animate-enter">
+        <CardContent className="p-4 sm:p-5 space-y-4">
           <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-3">
-            {/* Presets */}
-            <div className="flex flex-wrap items-center gap-1.5">
+            {/* iOS Segmented Presets */}
+            <div className="inline-flex flex-wrap items-center gap-0.5 p-1 rounded-xl bg-muted/90 border border-border/60">
               {[
                 { id: "today", label: "Hôm nay" },
                 { id: "7days", label: "7 ngày" },
@@ -502,18 +502,19 @@ export function GroupReportSection({
                 { id: "lastMonth", label: "Tháng trước" },
                 { id: "all", label: "Toàn bộ" },
               ].map((p) => (
-                <Button
+                <button
                   key={p.id}
-                  variant={activePreset === p.id ? "default" : "outline"}
-                  size="sm"
+                  type="button"
                   onClick={() => handleSetPreset(p.id)}
                   className={cn(
-                    "h-8 text-xs px-2.5 cursor-pointer font-medium transition-all",
-                    activePreset === p.id && "shadow-xs font-semibold"
+                    "px-3 py-1.5 rounded-[9px] text-xs font-medium transition-all duration-150 cursor-pointer select-none",
+                    activePreset === p.id
+                      ? "bg-card text-foreground font-semibold shadow-xs"
+                      : "text-muted-foreground hover:text-foreground"
                   )}
                 >
                   {p.label}
-                </Button>
+                </button>
               ))}
             </div>
 
@@ -531,9 +532,8 @@ export function GroupReportSection({
           </div>
 
           {/* Sub Filters: Category, Member, Funding Source & Search */}
-          <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-2.5 pt-2 border-t">
-            {/* Category Filter */}
-            <div className="space-y-1">
+          <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-3 pt-3 border-t border-border/60">
+            <div className="space-y-1.5">
               <label className="text-[11px] font-medium text-muted-foreground flex items-center gap-1">
                 <Filter className="h-3 w-3" /> Danh mục
               </label>
@@ -543,7 +543,7 @@ export function GroupReportSection({
                   setSelectedCategory(e.target.value);
                   setCurrentPage(1);
                 }}
-                className="w-full h-8 text-xs rounded-md border border-input bg-background px-2.5 py-1 text-foreground focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-primary cursor-pointer"
+                className="w-full h-9 text-xs rounded-xl border border-input bg-card px-3 py-1 text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/30 cursor-pointer"
               >
                 <option value="ALL">Tất cả danh mục</option>
                 {categoriesList.map((cat) => (
@@ -554,8 +554,7 @@ export function GroupReportSection({
               </select>
             </div>
 
-            {/* Member Filter */}
-            <div className="space-y-1">
+            <div className="space-y-1.5">
               <label className="text-[11px] font-medium text-muted-foreground flex items-center gap-1">
                 <Users className="h-3 w-3" /> Người chi trả
               </label>
@@ -565,7 +564,7 @@ export function GroupReportSection({
                   setSelectedMember(e.target.value);
                   setCurrentPage(1);
                 }}
-                className="w-full h-8 text-xs rounded-md border border-input bg-background px-2.5 py-1 text-foreground focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-primary cursor-pointer"
+                className="w-full h-9 text-xs rounded-xl border border-input bg-card px-3 py-1 text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/30 cursor-pointer"
               >
                 <option value="ALL">Tất cả thành viên</option>
                 {members
@@ -578,8 +577,7 @@ export function GroupReportSection({
               </select>
             </div>
 
-            {/* Funding Source Filter */}
-            <div className="space-y-1">
+            <div className="space-y-1.5">
               <label className="text-[11px] font-medium text-muted-foreground flex items-center gap-1">
                 <Coins className="h-3 w-3" /> Nguồn tiền
               </label>
@@ -589,7 +587,7 @@ export function GroupReportSection({
                   setSelectedFundingSource(e.target.value);
                   setCurrentPage(1);
                 }}
-                className="w-full h-8 text-xs rounded-md border border-input bg-background px-2.5 py-1 text-foreground focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-primary cursor-pointer"
+                className="w-full h-9 text-xs rounded-xl border border-input bg-card px-3 py-1 text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/30 cursor-pointer"
               >
                 <option value="ALL">Tất cả nguồn tiền</option>
                 <option value="MEMBER">Cá nhân tự ứng</option>
@@ -597,8 +595,7 @@ export function GroupReportSection({
               </select>
             </div>
 
-            {/* Search Input */}
-            <div className="space-y-1">
+            <div className="space-y-1.5">
               <label className="text-[11px] font-medium text-muted-foreground flex items-center gap-1">
                 <Search className="h-3 w-3" /> Tìm kiếm
               </label>
@@ -610,12 +607,12 @@ export function GroupReportSection({
                     setCurrentPage(1);
                   }}
                   placeholder="Tên, ghi chú, người chi..."
-                  className="h-8 text-xs pr-7 pl-2.5"
+                  className="h-9 text-xs pr-7 pl-3"
                 />
                 {searchQuery && (
                   <button
                     onClick={() => setSearchQuery("")}
-                    className="absolute right-2 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-foreground text-xs"
+                    className="absolute right-2.5 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-foreground text-xs cursor-pointer"
                   >
                     ✕
                   </button>
@@ -626,121 +623,78 @@ export function GroupReportSection({
         </CardContent>
       </Card>
 
-      {/* 4 KPI Summary Cards */}
-      <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
-        {/* KPI 1: Tổng chi tiêu */}
-        <Card className="relative overflow-hidden border shadow-xs hover:shadow-md transition-shadow">
-          <div className="absolute top-0 left-0 right-0 h-1 bg-gradient-to-r from-blue-500 to-indigo-600" />
-          <CardHeader className="p-4 pb-2">
+      {/* Unified Fintech 4-Metric Strip (Replaces 4 rainbow-top admin cards) */}
+      <Card className="p-0 overflow-hidden animate-enter stagger-1">
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 divide-y sm:divide-y-0 sm:divide-x divide-border/65">
+          {/* KPI 1: Tổng chi tiêu */}
+          <div className="p-5 space-y-1.5">
             <div className="flex items-center justify-between">
-              <span className="text-xs font-semibold text-muted-foreground uppercase tracking-wider">
-                Tổng chi tiêu
-              </span>
-              <div className="p-2 rounded-xl bg-blue-500/10 text-blue-600 dark:text-blue-400">
-                <Wallet className="h-4 w-4" />
-              </div>
+              <span className="text-xs font-medium text-muted-foreground">Tổng chi tiêu</span>
+              <Wallet className="h-4 w-4 text-primary" />
             </div>
-          </CardHeader>
-          <CardContent className="p-4 pt-0">
-            <div className="text-xl sm:text-2xl font-extrabold tracking-tight text-foreground truncate">
+            <p className="text-2xl font-bold tracking-tight text-foreground tnum truncate">
               {formatVND(totalSpend)}
-            </div>
-            <p className="text-[11px] text-muted-foreground mt-1 truncate">
-              Trong khoảng thời gian đã chọn
             </p>
-          </CardContent>
-        </Card>
+            <p className="text-[11px] text-muted-foreground">Trong kỳ lọc đã chọn</p>
+          </div>
 
-        {/* KPI 2: Số khoản chi */}
-        <Card className="relative overflow-hidden border shadow-xs hover:shadow-md transition-shadow">
-          <div className="absolute top-0 left-0 right-0 h-1 bg-gradient-to-r from-emerald-500 to-teal-600" />
-          <CardHeader className="p-4 pb-2">
+          {/* KPI 2: Số khoản chi */}
+          <div className="p-5 space-y-1.5">
             <div className="flex items-center justify-between">
-              <span className="text-xs font-semibold text-muted-foreground uppercase tracking-wider">
-                Số hóa đơn
-              </span>
-              <div className="p-2 rounded-xl bg-emerald-500/10 text-emerald-600 dark:text-emerald-400">
-                <Receipt className="h-4 w-4" />
-              </div>
+              <span className="text-xs font-medium text-muted-foreground">Số hóa đơn</span>
+              <Receipt className="h-4 w-4 text-positive" />
             </div>
-          </CardHeader>
-          <CardContent className="p-4 pt-0">
-            <div className="text-xl sm:text-2xl font-extrabold tracking-tight text-foreground">
-              {filteredExpenses.length} <span className="text-xs font-normal text-muted-foreground">khoản</span>
-            </div>
-            <p className="text-[11px] text-muted-foreground mt-1 truncate">
-              Đã kiểm tra và phê duyệt
+            <p className="text-2xl font-bold tracking-tight text-foreground tnum">
+              {filteredExpenses.length}{" "}
+              <span className="text-xs font-medium text-muted-foreground">khoản</span>
             </p>
-          </CardContent>
-        </Card>
+            <p className="text-[11px] text-muted-foreground">Đã kiểm tra và phê duyệt</p>
+          </div>
 
-        {/* KPI 3: Quỹ nhóm vs Cá nhân */}
-        <Card className="relative overflow-hidden border shadow-xs hover:shadow-md transition-shadow">
-          <div className="absolute top-0 left-0 right-0 h-1 bg-gradient-to-r from-amber-500 to-orange-600" />
-          <CardHeader className="p-4 pb-2">
+          {/* KPI 3: Cá nhân vs Quỹ */}
+          <div className="p-5 space-y-2">
             <div className="flex items-center justify-between">
-              <span className="text-xs font-semibold text-muted-foreground uppercase tracking-wider">
-                Cá nhân vs Quỹ
-              </span>
-              <div className="p-2 rounded-xl bg-amber-500/10 text-amber-600 dark:text-amber-400">
-                <Coins className="h-4 w-4" />
-              </div>
+              <span className="text-xs font-medium text-muted-foreground">Cá nhân vs Quỹ</span>
+              <Coins className="h-4 w-4 text-pending" />
             </div>
-          </CardHeader>
-          <CardContent className="p-4 pt-0">
-            <div className="flex items-baseline justify-between gap-1 text-xs mb-1">
-              <span className="font-semibold text-foreground truncate">
-                Cá nhân: {formatVND(memberSpend)}
-              </span>
+            <div className="text-xs font-semibold text-foreground tnum truncate">
+              Cá nhân: {formatVND(memberSpend)}
             </div>
-            <div className="h-2 w-full bg-muted rounded-full overflow-hidden flex">
+            <div className="h-1.5 w-full bg-muted rounded-full overflow-hidden flex">
               <div
-                className="bg-primary h-full transition-all"
+                className="bg-primary h-full transition-all duration-300"
                 style={{
                   width: `${totalSpend > 0 ? (memberSpend / totalSpend) * 100 : 50}%`,
                 }}
-                title={`Cá nhân: ${formatVND(memberSpend)}`}
               />
               <div
-                className="bg-amber-500 h-full transition-all"
+                className="bg-pending h-full transition-all duration-300"
                 style={{
                   width: `${totalSpend > 0 ? (fundSpend / totalSpend) * 100 : 50}%`,
                 }}
-                title={`Quỹ: ${formatVND(fundSpend)}`}
               />
             </div>
-            <p className="text-[10px] text-muted-foreground mt-1 flex justify-between">
-              <span>Quỹ nhóm: {formatVND(fundSpend)}</span>
-              <span>
-                {totalSpend > 0 ? Math.round((fundSpend / totalSpend) * 100) : 0}%
-              </span>
+            <p className="text-[11px] text-muted-foreground flex justify-between tnum">
+              <span>Quỹ: {formatVND(fundSpend)}</span>
+              <span>{totalSpend > 0 ? Math.round((fundSpend / totalSpend) * 100) : 0}%</span>
             </p>
-          </CardContent>
-        </Card>
+          </div>
 
-        {/* KPI 4: Trung bình mỗi ngày */}
-        <Card className="relative overflow-hidden border shadow-xs hover:shadow-md transition-shadow">
-          <div className="absolute top-0 left-0 right-0 h-1 bg-gradient-to-r from-purple-500 to-pink-600" />
-          <CardHeader className="p-4 pb-2">
+          {/* KPI 4: Trung bình mỗi ngày */}
+          <div className="p-5 space-y-1.5">
             <div className="flex items-center justify-between">
-              <span className="text-xs font-semibold text-muted-foreground uppercase tracking-wider">
-                Trung bình / ngày
-              </span>
-              <div className="p-2 rounded-xl bg-purple-500/10 text-purple-600 dark:text-purple-400">
-                <TrendingUp className="h-4 w-4" />
-              </div>
+              <span className="text-xs font-medium text-muted-foreground">Trung bình / ngày</span>
+              <TrendingUp className="h-4 w-4 text-muted-foreground" />
             </div>
-          </CardHeader>
-          <CardContent className="p-4 pt-0">
-            <div className="text-xl sm:text-2xl font-extrabold tracking-tight text-foreground truncate">
+            <p className="text-2xl font-bold tracking-tight text-foreground tnum truncate">
               {formatVND(avgPerDay)}
-            </div>
-            <p className="text-[11px] text-muted-foreground mt-1 truncate">
+            </p>
+            <p className="text-[11px] text-muted-foreground tnum">
               TB mỗi khoản: {formatVND(avgPerExpense)}
             </p>
-          </CardContent>
-        </Card>
-      </div>
+          </div>
+        </div>
+      </Card>
 
       {/* Visual Charts: AreaChart (Trend) & DonutChart (Categories) */}
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">

@@ -7,9 +7,9 @@
 @theme inline {
   --color-background: var(--background);
   --color-foreground: var(--foreground);
-  --font-sans: var(--font-plus-jakarta-sans), sans-serif;
-  --font-mono: monospace;
-  --font-heading: var(--font-plus-jakarta-sans), sans-serif;
+  --font-sans: var(--font-plus-jakarta-sans), -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  --font-heading: var(--font-plus-jakarta-sans), -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
   --color-sidebar-ring: var(--sidebar-ring);
   --color-sidebar-border: var(--sidebar-border);
   --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
@@ -39,103 +39,131 @@
   --color-popover: var(--popover);
   --color-card-foreground: var(--card-foreground);
   --color-card: var(--card);
-  --radius-sm: calc(var(--radius) * 0.6);
-  --radius-md: calc(var(--radius) * 0.8);
+  --color-positive: var(--positive);
+  --color-positive-foreground: var(--positive-foreground);
+  --color-negative: var(--negative);
+  --color-negative-foreground: var(--negative-foreground);
+  --color-pending: var(--pending);
+  --color-pending-foreground: var(--pending-foreground);
+  --radius-sm: calc(var(--radius) * 0.65);
+  --radius-md: calc(var(--radius) * 0.85);
   --radius-lg: var(--radius);
-  --radius-xl: calc(var(--radius) * 1.4);
-  --radius-2xl: calc(var(--radius) * 1.8);
-  --radius-3xl: calc(var(--radius) * 2.2);
-  --radius-4xl: calc(var(--radius) * 2.6);
+  --radius-xl: calc(var(--radius) * 1.25);
+  --radius-2xl: calc(var(--radius) * 1.65);
+  --radius-3xl: calc(var(--radius) * 2.0);
+  --radius-4xl: calc(var(--radius) * 2.5);
 }
 
 :root {
-  --background: oklch(0.99 0.003 240);
-  --foreground: oklch(0.145 0.02 260);
+  /* Luminous pearl-slate canvas */
+  --background: oklch(0.964 0.006 256);
+  --foreground: oklch(0.155 0.02 262);
+
+  /* Crisp elevated white surfaces */
   --card: oklch(1 0 0);
-  --card-foreground: oklch(0.145 0.02 260);
+  --card-foreground: oklch(0.155 0.02 262);
   --popover: oklch(1 0 0);
-  --popover-foreground: oklch(0.145 0.02 260);
+  --popover-foreground: oklch(0.155 0.02 262);
 
-  /* Primary: Logo Electric/Royal Blue #2563EB */
-  --primary: oklch(0.55 0.22 260);
-  --primary-foreground: oklch(0.985 0 0);
+  /* Brand Accent: Deep Fintech Cobalt-Indigo */
+  --primary: oklch(0.51 0.225 262);
+  --primary-foreground: oklch(0.99 0 0);
 
-  /* Secondary: Logo Emerald Green #10B981 */
-  --secondary: oklch(0.95 0.03 162);
-  --secondary-foreground: oklch(0.30 0.14 162);
+  /* Secondary: Soft cool-tinted pill */
+  --secondary: oklch(0.942 0.012 258);
+  --secondary-foreground: oklch(0.26 0.03 262);
 
-  --muted: oklch(0.965 0.008 240);
-  --muted-foreground: oklch(0.52 0.02 250);
+  --muted: oklch(0.945 0.008 256);
+  --muted-foreground: oklch(0.48 0.018 258);
 
-  /* Accent: Emerald/Teal hover state */
-  --accent: oklch(0.94 0.04 162);
-  --accent-foreground: oklch(0.28 0.14 162);
+  /* Subtle hover accent */
+  --accent: oklch(0.95 0.016 260);
+  --accent-foreground: oklch(0.20 0.025 262);
 
-  --destructive: oklch(0.577 0.245 27.325);
-  --border: oklch(0.92 0.01 240);
-  --input: oklch(0.92 0.01 240);
-  --ring: oklch(0.55 0.22 260);
+  /* Semantic financial states */
+  --positive: oklch(0.57 0.165 160);
+  --positive-foreground: oklch(0.99 0 0);
+  --negative: oklch(0.58 0.22 19);
+  --negative-foreground: oklch(0.99 0 0);
+  --pending: oklch(0.70 0.165 68);
+  --pending-foreground: oklch(0.20 0.04 65);
 
-  /* Charts: Primary Blue, Secondary Emerald Green, Amber, Violet, Coral */
-  --chart-1: oklch(0.55 0.22 260);  /* Logo Blue */
-  --chart-2: oklch(0.696 0.17 162); /* Logo Emerald */
-  --chart-3: oklch(0.72 0.16 75);   /* Warm Amber */
-  --chart-4: oklch(0.62 0.19 300);  /* Violet */
-  --chart-5: oklch(0.65 0.19 35);   /* Coral */
+  --destructive: oklch(0.58 0.22 19);
+  --border: oklch(0.91 0.008 256);
+  --input: oklch(0.895 0.01 256);
+  --ring: oklch(0.51 0.225 262);
 
-  --radius: 0.625rem;
+  /* Refined fintech chart palette */
+  --chart-1: oklch(0.51 0.225 262); /* Cobalt Indigo */
+  --chart-2: oklch(0.60 0.165 160); /* Mint Emerald */
+  --chart-3: oklch(0.72 0.16 68);   /* Warm Amber */
+  --chart-4: oklch(0.58 0.19 296);  /* Electric Violet */
+  --chart-5: oklch(0.63 0.19 24);   /* Soft Coral */
 
-  --sidebar: oklch(0.99 0.003 240);
-  --sidebar-foreground: oklch(0.145 0.02 260);
-  --sidebar-primary: oklch(0.55 0.22 260);
-  --sidebar-primary-foreground: oklch(0.985 0 0);
-  --sidebar-accent: oklch(0.95 0.03 162);
-  --sidebar-accent-foreground: oklch(0.30 0.14 162);
-  --sidebar-border: oklch(0.92 0.01 240);
-  --sidebar-ring: oklch(0.55 0.22 260);
+  --radius: 0.75rem;
+
+  /* Sidebar: crisp layered panel */
+  --sidebar: oklch(0.992 0.003 256);
+  --sidebar-foreground: oklch(0.155 0.02 262);
+  --sidebar-primary: oklch(0.51 0.225 262);
+  --sidebar-primary-foreground: oklch(0.99 0 0);
+  --sidebar-accent: oklch(0.942 0.025 262);
+  --sidebar-accent-foreground: oklch(0.44 0.20 262);
+  --sidebar-border: oklch(0.918 0.008 256);
+  --sidebar-ring: oklch(0.51 0.225 262);
 }
 
 .dark {
-  --background: oklch(0.13 0.025 260);
-  --foreground: oklch(0.985 0 0);
-  --card: oklch(0.17 0.03 260);
-  --card-foreground: oklch(0.985 0 0);
-  --popover: oklch(0.17 0.03 260);
-  --popover-foreground: oklch(0.985 0 0);
+  /* Deep obsidian-navy canvas */
+  --background: oklch(0.112 0.015 262);
+  --foreground: oklch(0.968 0.005 256);
 
-  /* Primary: Bright Logo Blue for high contrast on dark bg */
-  --primary: oklch(0.62 0.22 255);
-  --primary-foreground: oklch(0.985 0 0);
+  /* Softly elevated slate-obsidian card surfaces */
+  --card: oklch(0.158 0.017 262);
+  --card-foreground: oklch(0.968 0.005 256);
+  --popover: oklch(0.172 0.018 262);
+  --popover-foreground: oklch(0.968 0.005 256);
 
-  /* Secondary: Dark Emerald tint */
-  --secondary: oklch(0.22 0.06 162);
-  --secondary-foreground: oklch(0.92 0.04 162);
+  /* Luminous Fintech Cobalt for crisp dark contrast */
+  --primary: oklch(0.65 0.20 258);
+  --primary-foreground: oklch(0.99 0 0);
 
-  --muted: oklch(0.20 0.02 260);
-  --muted-foreground: oklch(0.70 0.02 250);
+  --secondary: oklch(0.215 0.018 262);
+  --secondary-foreground: oklch(0.92 0.008 256);
 
-  --accent: oklch(0.22 0.06 162);
-  --accent-foreground: oklch(0.95 0.03 162);
+  --muted: oklch(0.202 0.016 262);
+  --muted-foreground: oklch(0.68 0.015 258);
 
-  --destructive: oklch(0.65 0.20 22);
-  --border: oklch(0.24 0.03 260);
-  --input: oklch(0.24 0.03 260);
-  --ring: oklch(0.62 0.22 255);
+  --accent: oklch(0.225 0.025 260);
+  --accent-foreground: oklch(0.965 0.005 256);
 
-  --chart-1: oklch(0.62 0.22 255);  /* Logo Blue */
-  --chart-2: oklch(0.72 0.17 162);  /* Logo Emerald */
-  --chart-3: oklch(0.75 0.16 75);   /* Warm Amber */
-  --chart-4: oklch(0.68 0.19 300);  /* Violet */
-  --chart-5: oklch(0.70 0.19 35);   /* Coral */
+  /* Semantic financial states (dark mode tuned for high readability) */
+  --positive: oklch(0.72 0.165 160);
+  --positive-foreground: oklch(0.14 0.03 160);
+  --negative: oklch(0.70 0.195 20);
+  --negative-foreground: oklch(0.99 0 0);
+  --pending: oklch(0.78 0.155 70);
+  --pending-foreground: oklch(0.16 0.03 65);
 
-  --sidebar: oklch(0.14 0.03 260);
-  --sidebar-foreground: oklch(0.985 0 0);
-  --sidebar-primary: oklch(0.62 0.22 255);
-  --sidebar-primary-foreground: oklch(0.985 0 0);
-  --sidebar-accent: oklch(0.22 0.06 162);
-  --sidebar-accent-foreground: oklch(0.95 0.03 162);
-  --sidebar-border: oklch(0.24 0.03 260);
-  --sidebar-ring: oklch(0.62 0.22 255);
+  --destructive: oklch(0.68 0.195 20);
+  --border: oklch(0.245 0.018 262);
+  --input: oklch(0.258 0.02 262);
+  --ring: oklch(0.65 0.20 258);
+
+  --chart-1: oklch(0.65 0.20 258);
+  --chart-2: oklch(0.72 0.165 160);
+  --chart-3: oklch(0.78 0.155 70);
+  --chart-4: oklch(0.69 0.18 296);
+  --chart-5: oklch(0.71 0.185 24);
+
+  --sidebar: oklch(0.135 0.016 262);
+  --sidebar-foreground: oklch(0.968 0.005 256);
+  --sidebar-primary: oklch(0.65 0.20 258);
+  --sidebar-primary-foreground: oklch(0.99 0 0);
+  --sidebar-accent: oklch(0.22 0.045 260);
+  --sidebar-accent-foreground: oklch(0.80 0.14 258);
+  --sidebar-border: oklch(0.225 0.016 262);
+  --sidebar-ring: oklch(0.65 0.20 258);
 }
 
 @layer base {
@@ -143,9 +171,111 @@
     @apply border-border outline-ring/50;
   }
   body {
-    @apply bg-background text-foreground font-medium antialiased;
+    @apply bg-background text-foreground font-normal antialiased;
+    font-feature-settings: "cv02", "cv03", "cv04", "cv11";
   }
   html {
-    @apply font-sans;
+    @apply font-sans scroll-smooth;
   }
+}
+
+/* Financial tabular numerals utility */
+.tnum {
+  font-variant-numeric: tabular-nums;
+}
+
+/* Signature Premium Fintech Hero Surface (Apple Card / Revolut inspired) */
+.fintech-hero {
+  background: linear-gradient(135deg, #0f172a 0%, #151f3d 52%, #1d2b53 100%);
+  color: #f8fafc;
+  position: relative;
+  overflow: hidden;
+  box-shadow:
+    0 12px 32px -8px rgba(15, 23, 42, 0.22),
+    0 2px 6px -1px rgba(15, 23, 42, 0.1),
+    inset 0 1px 0 0 rgba(255, 255, 255, 0.12);
+}
+
+.fintech-hero::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background:
+    radial-gradient(600px circle at 88% -10%, rgba(59, 130, 246, 0.24), transparent 55%),
+    radial-gradient(420px circle at 8% 110%, rgba(16, 185, 129, 0.14), transparent 55%);
+}
+
+.dark .fintech-hero {
+  background: linear-gradient(135deg, #131b31 0%, #192444 55%, #1e2d56 100%);
+  box-shadow:
+    0 16px 36px -10px rgba(0, 0, 0, 0.45),
+    inset 0 1px 0 0 rgba(255, 255, 255, 0.1);
+}
+
+/* Interactive card lift */
+.card-interactive {
+  transition: transform 200ms cubic-bezier(0.16, 1, 0.3, 1),
+              box-shadow 200ms cubic-bezier(0.16, 1, 0.3, 1),
+              border-color 200ms ease;
+}
+.card-interactive:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 8px 24px -6px rgba(15, 23, 42, 0.08), 0 2px 6px -1px rgba(15, 23, 42, 0.04);
+}
+.dark .card-interactive:hover {
+  box-shadow: 0 10px 28px -8px rgba(0, 0, 0, 0.38);
+}
+
+/* Purposeful micro-animations */
+@keyframes enter-up {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes subtle-float {
+  0%, 100% {
+    transform: translateY(0px);
+  }
+  50% {
+    transform: translateY(-6px);
+  }
+}
+
+.animate-enter {
+  animation: enter-up 420ms cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+.animate-float {
+  animation: subtle-float 6s ease-in-out infinite;
+}
+
+.stagger-1 { animation-delay: 50ms; }
+.stagger-2 { animation-delay: 110ms; }
+.stagger-3 { animation-delay: 170ms; }
+.stagger-4 { animation-delay: 230ms; }
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-enter,
+  .animate-float {
+    animation: none !important;
+  }
+  .card-interactive:hover {
+    transform: none !important;
+  }
+}
+
+/* Subtle scrollbar */
+.scrollbar-none {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+.scrollbar-none::-webkit-scrollbar {
+  display: none;
 }

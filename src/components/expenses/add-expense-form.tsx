@@ -509,13 +509,14 @@ export function AddExpenseForm({ groupId, members, currentUserId, initialExpense
 
           {/* Amount & Date Grid */}
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-            {/* Amount */}
+            {/* Prominent Amount Input */}
             <div className="space-y-2">
               <Label htmlFor="expense-amount">Tổng tiền (VND) *</Label>
               <div className="relative">
                 <Input
                   id="expense-amount"
                   type="text"
+                  inputMode="numeric"
                   value={amount ? parseInt(amount).toLocaleString("vi-VN") : ""}
                   onChange={(e) => {
                     const raw = e.target.value.replace(/[^0-9]/g, "");
@@ -523,14 +524,14 @@ export function AddExpenseForm({ groupId, members, currentUserId, initialExpense
                   }}
                   placeholder="0"
                   required
-                  className="h-11 pr-12 font-mono text-base"
+                  className="h-12 pr-14 font-bold text-xl tracking-tight tnum"
                 />
-                <span className="absolute right-3 top-1/2 -translate-y-1/2 text-muted-foreground text-sm">
+                <span className="absolute right-3.5 top-1/2 -translate-y-1/2 text-muted-foreground text-xs font-semibold">
                   VND
                 </span>
               </div>
               {parsedAmount > 0 && (
-                <p className="text-xs text-muted-foreground">
+                <p className="text-xs text-muted-foreground tnum">
                   = {formatVND(parsedAmount)}
                 </p>
               )}
@@ -667,14 +668,14 @@ export function AddExpenseForm({ groupId, members, currentUserId, initialExpense
       {/* Split type */}
       <Card>
         <CardContent className="pt-6 space-y-4">
-          <div className="flex items-center gap-4">
+          <div className="grid grid-cols-2 gap-1.5 p-1 rounded-2xl bg-muted/80 border border-border/50">
             <button
               type="button"
               onClick={() => setSplitType("EQUAL")}
-              className={`flex-1 flex items-center justify-center gap-2 py-3 rounded-xl border text-sm font-medium transition-all ${
+              className={`flex items-center justify-center gap-2 py-2.5 rounded-xl text-sm font-semibold transition-all cursor-pointer ${
                 splitType === "EQUAL"
-                  ? "border-primary bg-primary text-primary-foreground"
-                  : "border-border hover:bg-accent"
+                  ? "bg-card text-foreground shadow-xs"
+                  : "text-muted-foreground hover:text-foreground"
               }`}
             >
               <Equal className="h-4 w-4" />
@@ -683,10 +684,10 @@ export function AddExpenseForm({ groupId, members, currentUserId, initialExpense
             <button
               type="button"
               onClick={() => setSplitType("CUSTOM")}
-              className={`flex-1 flex items-center justify-center gap-2 py-3 rounded-xl border text-sm font-medium transition-all ${
+              className={`flex items-center justify-center gap-2 py-2.5 rounded-xl text-sm font-semibold transition-all cursor-pointer ${
                 splitType === "CUSTOM"
-                  ? "border-primary bg-primary text-primary-foreground"
-                  : "border-border hover:bg-accent"
+                  ? "bg-card text-foreground shadow-xs"
+                  : "text-muted-foreground hover:text-foreground"
               }`}
             >
               <Sliders className="h-4 w-4" />
@@ -880,10 +881,10 @@ export function AddExpenseForm({ groupId, members, currentUserId, initialExpense
                 )}
                 
                 <div
-                  className={`p-3 rounded-lg text-sm ${
+                  className={`p-3.5 rounded-xl text-sm font-medium tnum ${
                     Math.abs(customRemaining) < 1
-                      ? "bg-emerald-500/10 text-emerald-600"
-                      : "bg-amber-500/10 text-amber-600"
+                      ? "bg-positive/12 text-positive"
+                      : "bg-pending/15 text-amber-700 dark:text-amber-300"
                   }`}
                 >
                   {Math.abs(customRemaining) < 1

@@ -55,10 +55,10 @@ export default async function SettingsPage() {
 
   return (
     <div className="max-w-2xl mx-auto space-y-6">
-      <div>
-        <h1 className="text-2xl font-bold tracking-tight">Cài đặt tài khoản</h1>
+      <div className="space-y-1">
+        <h1 className="text-2xl sm:text-3xl font-bold tracking-tight">Cài đặt tài khoản</h1>
         <p className="text-muted-foreground text-sm">
-          Cập nhật thông tin thanh toán ngân hàng và tích hợp SePay Webhook tự động.
+          Quản lý hồ sơ cá nhân, tài khoản ngân hàng VietQR và tích hợp SePay Webhook.
         </p>
       </div>
 

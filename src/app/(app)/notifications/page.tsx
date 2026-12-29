@@ -24,13 +24,11 @@ export default async function NotificationsPage() {
 
   return (
     <div className="space-y-6 max-w-3xl mx-auto">
-      <div className="flex items-center justify-between">
-        <div>
-          <h1 className="text-2xl font-bold tracking-tight">Thông báo</h1>
-          <p className="text-sm text-muted-foreground">
-            Quản lý các lời mời tham gia nhóm, cập nhật hóa đơn và thanh toán.
-          </p>
-        </div>
+      <div className="space-y-1 animate-enter">
+        <h1 className="text-2xl sm:text-3xl font-bold tracking-tight">Thông báo</h1>
+        <p className="text-sm text-muted-foreground">
+          Quản lý lời mời tham gia nhóm, cập nhật hóa đơn và xác nhận thanh toán.
+        </p>
       </div>
 
       <NotificationsClientList

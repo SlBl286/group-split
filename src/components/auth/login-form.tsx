@@ -90,7 +90,7 @@ export function LoginForm() {
   return (
     <form
       onSubmit={handleSubmit}
-      className="rounded-2xl border bg-card shadow-sm p-6 space-y-4"
+      className="rounded-3xl border border-border/75 bg-card shadow-[0_2px_8px_rgba(15,23,42,0.04),0_12px_32px_rgba(15,23,42,0.04)] dark:shadow-none p-6 sm:p-7 space-y-4"
     >
       <div className="space-y-2">
         <Label htmlFor="username">Tên đăng nhập</Label>

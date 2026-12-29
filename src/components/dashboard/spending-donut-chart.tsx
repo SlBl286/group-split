@@ -15,19 +15,17 @@ interface SpendingDonutChartProps {
   data: CategoryData[];
 }
 
-// Bảng màu hiện đại cho các danh mục
 const COLORS = [
-  "hsl(var(--primary))",
-  "#3b82f6", // xanh dương
-  "#10b981", // lục bảo
-  "#f59e0b", // hổ phách
-  "#ef4444", // đỏ
-  "#8b5cf6", // tím
-  "#ec4899", // hồng
-  "#06b6d4", // lam
-  "#14b8a6", // ngọc lục bảo
-  "#f97316", // cam
-  "#6b7280", // xám
+  "var(--chart-1)",
+  "var(--chart-2)",
+  "var(--chart-3)",
+  "var(--chart-4)",
+  "var(--chart-5)",
+  "#06b6d4",
+  "#ec4899",
+  "#14b8a6",
+  "#f97316",
+  "#64748b",
 ];
 
 export function SpendingDonutChart({ data }: SpendingDonutChartProps) {
@@ -43,62 +41,66 @@ export function SpendingDonutChart({ data }: SpendingDonutChartProps) {
 
   return (
     <div className="flex flex-col sm:flex-row items-center gap-6">
-      {/* Vòng tròn biểu đồ */}
+      {/* Donut chart */}
       <div className="h-44 w-44 shrink-0 relative">
         <ResponsiveContainer width="100%" height="100%">
           <PieChart>
             <Tooltip
               formatter={(value) => [formatVND(value as number), "Chi tiêu"]}
               contentStyle={{
-                background: "hsl(var(--card))",
-                border: "1px solid hsl(var(--border))",
-                borderRadius: "0.5rem",
+                backgroundColor: "var(--popover)",
+                color: "var(--popover-foreground)",
+                border: "1px solid var(--border)",
+                borderRadius: "12px",
                 fontSize: "12px",
+                boxShadow: "0 8px 24px rgba(15, 23, 42, 0.08)",
               }}
             />
             <Pie
               data={data}
               cx="50%"
               cy="50%"
-              innerRadius={55}
+              innerRadius={56}
               outerRadius={80}
-              paddingAngle={2}
+              paddingAngle={2.5}
               dataKey="amount"
+              stroke="none"
             >
-              {data.map((entry, index) => (
+              {data.map((_, index) => (
                 <Cell key={`cell-${index}`} fill={COLORS[index % COLORS.length]} />
               ))}
             </Pie>
           </PieChart>
         </ResponsiveContainer>
-        {/* Nhãn ở giữa vòng tròn */}
-        <div className="absolute inset-0 flex flex-col items-center justify-center pointer-events-none">
-          <span className="text-[10px] uppercase tracking-wider text-muted-foreground">Tổng cộng</span>
-          <span className="text-sm font-bold truncate max-w-[120px]">
+        <div className="absolute inset-0 flex flex-col items-center justify-center pointer-events-none px-4 text-center">
+          <span className="text-[10px] font-medium uppercase tracking-wider text-muted-foreground">
+            Tổng cộng
+          </span>
+          <span className="text-sm font-bold text-foreground truncate max-w-[110px] tnum">
             {formatVND(total)}
           </span>
         </div>
       </div>
 
-      {/* Danh sách chú giải */}
-      <div className="flex-1 w-full max-h-[180px] overflow-y-auto pr-1 space-y-2 scrollbar-thin">
+      {/* Legend */}
+      <div className="flex-1 w-full max-h-[185px] overflow-y-auto pr-1 space-y-2.5">
         {data.map((item, index) => {
           const color = COLORS[index % COLORS.length];
           return (
             <div key={item.id} className="flex items-center justify-between text-xs gap-3">
               <div className="flex items-center gap-2 min-w-0">
                 <span
-                  className="w-2 h-2 rounded-full shrink-0"
+                  className="w-2.5 h-2.5 rounded-full shrink-0"
                   style={{ backgroundColor: color }}
                 />
-                <span className="text-base leading-none shrink-0">{item.icon}</span>
-                <span className="font-medium truncate text-muted-foreground">
+                <span className="text-sm leading-none shrink-0">{item.icon}</span>
+                <span className="font-medium truncate text-foreground/85">
                   {item.name}
                 </span>
               </div>
-              <div className="flex items-center gap-2 shrink-0">
-                <span className="font-semibold">{formatVND(item.amount)}</span>
-                <span className="text-muted-foreground font-mono text-[10px] w-8 text-right">
+              <div className="flex items-center gap-2 shrink-0 tnum">
+                <span className="font-semibold text-foreground">{formatVND(item.amount)}</span>
+                <span className="text-muted-foreground text-[11px] w-8 text-right">
                   {item.percentage.toFixed(0)}%
                 </span>
               </div>

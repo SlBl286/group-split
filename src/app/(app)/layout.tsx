@@ -5,7 +5,6 @@ import { ThemeToggle } from "@/components/theme-toggle";
 import { UserMenu } from "@/components/user-menu";
 import { BrandLogo } from "@/components/brand-logo";
 import { prisma } from "@/lib/prisma";
-
 import { NotificationBell } from "@/components/notifications/notification-bell";
 
 export default async function AppLayout({
@@ -27,26 +26,30 @@ export default async function AppLayout({
       <Sidebar />
       <div className="flex-1 flex flex-col min-w-0">
         {/* Top header */}
-        <header className="sticky top-0 z-40 flex h-14 items-center justify-between border-b bg-background/95 backdrop-blur px-4 md:px-6">
+        <header className="sticky top-0 z-40 flex h-14 md:h-16 items-center justify-between border-b border-border/60 bg-background/80 backdrop-blur-md px-4 md:px-8">
           <div className="md:hidden flex items-center">
             <BrandLogo size="sm" href="/dashboard" />
           </div>
           <div className="hidden md:block" />
-          <div className="flex items-center gap-2">
+          <div className="flex items-center gap-1.5 sm:gap-2">
             <NotificationBell />
             <ThemeToggle />
-            <UserMenu
-              user={{
-                name: dbUser?.displayName || session.user.name || "",
-                username: dbUser?.username || "",
-                image: dbUser?.avatar,
-              }}
-            />
+            <div className="pl-1">
+              <UserMenu
+                user={{
+                  name: dbUser?.displayName || session.user.name || "",
+                  username: dbUser?.username || "",
+                  image: dbUser?.avatar,
+                }}
+              />
+            </div>
           </div>
         </header>
 
         {/* Main content */}
-        <main className="flex-1 p-4 md:p-6 pb-36 md:pb-24">{children}</main>
+        <main className="flex-1 w-full max-w-6xl mx-auto px-4 py-5 md:px-8 md:py-7 pb-28 md:pb-16">
+          {children}
+        </main>
       </div>
 
       {/* Mobile bottom nav */}

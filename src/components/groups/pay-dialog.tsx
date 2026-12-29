@@ -258,51 +258,61 @@ export function PayDialog({
         }}
       >
         <DialogContent className="max-w-md mx-auto">
-          <DialogHeader>
-            <DialogTitle className="text-center font-bold text-lg">Chọn hình thức trả nợ</DialogTitle>
+          <DialogHeader className="space-y-1.5">
+            <DialogTitle className="text-center font-bold text-lg">Chọn hình thức thanh toán</DialogTitle>
             <DialogDescription className="text-center text-xs text-muted-foreground">
-              Bạn đang thực hiện trả nợ cho **{debt?.toUserName}** số tiền **{debt ? formatVND(debt.amount) : "0"}**
+              Thanh toán cho <strong className="text-foreground font-semibold">{debt?.toUserName}</strong> số tiền{" "}
+              <strong className="text-negative font-bold tnum">{debt ? formatVND(debt.amount) : "0"}</strong>
             </DialogDescription>
           </DialogHeader>
 
           {debt && (
             <div className="space-y-3 pt-2">
               {recipientHasBankInfo ? (
-                <Button
+                <button
+                  type="button"
                   onClick={payWithQR}
                   disabled={loadingId === `${debt.fromUserId}-${debt.toUserId}`}
-                  className="w-full h-12 flex justify-start gap-3 items-center px-4 font-semibold"
+                  className="w-full p-4 rounded-2xl bg-primary text-primary-foreground flex items-center gap-3.5 text-left shadow-sm hover:bg-primary/92 active:scale-[0.98] transition-all cursor-pointer disabled:opacity-50"
                 >
-                  {loadingId === `${debt.fromUserId}-${debt.toUserId}` ? (
-                    <Loader2 className="h-5 w-5 animate-spin text-primary-foreground" />
-                  ) : (
-                    <QrCode className="h-5 w-5 text-primary-foreground" />
-                  )}
-                  <div className="text-left">
-                    <p className="text-sm font-bold">Chuyển khoản bằng mã VietQR</p>
-                    <p className="text-[10px] opacity-80 font-normal">Quét QR chuyển khoản tự động duyệt nợ</p>
+                  <div className="w-10 h-10 rounded-xl bg-white/15 flex items-center justify-center shrink-0">
+                    {loadingId === `${debt.fromUserId}-${debt.toUserId}` ? (
+                      <Loader2 className="h-5 w-5 animate-spin" />
+                    ) : (
+                      <QrCode className="h-5 w-5" />
+                    )}
                   </div>
-                </Button>
+                  <div className="min-w-0">
+                    <p className="text-sm font-semibold">Chuyển khoản bằng mã VietQR</p>
+                    <p className="text-xs opacity-85 mt-0.5">
+                      Quét QR chuyển khoản chính xác, tự động đối soát
+                    </p>
+                  </div>
+                </button>
               ) : (
-                <div className="bg-amber-500/10 border border-amber-500/20 rounded-xl p-3 flex gap-2 items-start text-xs text-amber-700 dark:text-amber-500">
+                <div className="bg-pending/15 border border-pending/25 rounded-2xl p-3.5 flex gap-2.5 items-start text-xs text-amber-800 dark:text-amber-300">
                   <HelpCircle className="h-4 w-4 shrink-0 mt-0.5" />
                   <p className="leading-relaxed">
-                    Người nhận (**{debt.toUserName}**) chưa cấu hình thông tin tài khoản ngân hàng trong Cài đặt nên không thể tạo mã chuyển khoản VietQR tự động.
+                    Người nhận (<strong className="font-semibold">{debt.toUserName}</strong>) chưa cấu hình tài khoản ngân hàng trong Cài đặt nên chưa thể tạo mã VietQR tự động.
                   </p>
                 </div>
               )}
 
-              <Button
-                variant="outline"
+              <button
+                type="button"
                 onClick={payWithCash}
-                className="w-full h-12 flex justify-start gap-3 items-center px-4 border-dashed font-semibold cursor-pointer"
+                className="w-full p-4 rounded-2xl border border-border/80 bg-card hover:bg-muted/60 active:scale-[0.98] transition-all flex items-center gap-3.5 text-left cursor-pointer"
               >
-                <Banknote className="h-5 w-5 text-muted-foreground" />
-                <div className="text-left">
-                  <p className="text-sm font-bold text-foreground">Trả bằng Tiền mặt / CK tay</p>
-                  <p className="text-[10px] text-muted-foreground font-normal">Xác nhận đã đưa tiền mặt, người nhận duyệt thủ công</p>
+                <div className="w-10 h-10 rounded-xl bg-muted flex items-center justify-center shrink-0">
+                  <Banknote className="h-5 w-5 text-foreground" />
                 </div>
-              </Button>
+                <div className="min-w-0">
+                  <p className="text-sm font-semibold text-foreground">Tiền mặt / Chuyển khoản tay</p>
+                  <p className="text-xs text-muted-foreground mt-0.5">
+                    Ghi nhận đã thanh toán, chờ người nhận xác nhận thủ công
+                  </p>
+                </div>
+              </button>
             </div>
           )}
         </DialogContent>
@@ -430,16 +440,17 @@ export function PayDialog({
                   <span>Đang chờ xử lý giao dịch...</span>
                 </div>
               ) : (
-                <div className="bg-primary/5 rounded-xl border border-primary/10 p-3 space-y-3">
-                  <p className="text-[11px] text-muted-foreground leading-relaxed text-center">
-                    ℹ️ Người nhận là thành viên thường (hoặc chưa cấu hình SePay). Giao dịch này sẽ cần người nhận bấm **Xác nhận nhận tiền** thủ công sau khi bạn chuyển khoản thành công.
+                <div className="bg-primary/5 rounded-2xl border border-primary/15 p-3.5 space-y-3">
+                  <p className="text-xs text-muted-foreground leading-relaxed text-center">
+                    Người nhận chưa bật SePay tự động. Sau khi chuyển khoản, bấm nút dưới đây để người nhận{" "}
+                    <strong className="text-foreground font-semibold">Xác nhận nhận tiền</strong> thủ công.
                   </p>
                   <Button
-                    className="w-full text-xs h-9 font-bold bg-primary text-primary-foreground hover:bg-primary/90 cursor-pointer"
+                    className="w-full text-xs h-10 font-semibold cursor-pointer"
                     onClick={confirmManualTransfer}
                     disabled={loadingId === "manual-confirm"}
                   >
-                    {loadingId === "manual-confirm" && <Loader2 className="h-3 w-3 animate-spin mr-1" />}
+                    {loadingId === "manual-confirm" && <Loader2 className="h-3.5 w-3.5 animate-spin mr-1.5" />}
                     Tôi đã chuyển tiền xong
                   </Button>
                 </div>

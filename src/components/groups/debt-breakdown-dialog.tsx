@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useState, useMemo } from "react";
 import {
   Dialog,
   DialogContent,
@@ -12,204 +12,219 @@ import { Badge } from "@/components/ui/badge";
 import { Card, CardContent } from "@/components/ui/card";
 import { Separator } from "@/components/ui/separator";
 import { formatVND, formatDate } from "@/lib/utils/format";
-import { Receipt, CreditCard, ArrowRightLeft, Calculator, FileText, CheckCircle2, User, Coins, Clock } from "lucide-react";
-import type { DebtEntry } from "@/lib/debt-calculator";
+import {
+  Receipt,
+  CreditCard,
+  ArrowRightLeft,
+  Calculator,
+  FileText,
+  CheckCircle2,
+  Coins,
+  Clock,
+  Wallet,
+  ListTree,
+  History,
+  Info,
+} from "lucide-react";
+import {
+  calculateMemberLedger,
+  type DebtEntry,
+  type LedgerExpenseInput,
+  type LedgerSettlementInput,
+  type LedgerFundAllocationInput,
+  type LedgerItem,
+} from "@/lib/debt-calculator";
 
 interface DebtBreakdownDialogProps {
   debt: DebtEntry | null;
   onClose: () => void;
-  expenses?: Array<{
-    id: string;
-    title: string;
-    amount: number;
-    paidById: string;
-    date: string;
-    splits: Array<{
-      userId: string;
-      amount: number;
-    }>;
-    category?: string;
+  ownerId?: string;
+  members?: Array<{
+    userId: string;
+    user: {
+      id: string;
+      displayName: string;
+    };
   }>;
-  settlements?: Array<{
-    id: string;
-    fromUserId: string;
-    fromUserName?: string;
-    toUserId: string;
-    toUserName?: string;
-    amount: number;
-    isConfirmed: boolean;
-    createdAt: string;
-    note?: string | null;
-  }>;
-  fundAllocations?: Array<{
-    id: string;
-    amount: number;
-    note?: string | null;
-    date: string;
-    fromUserId: string;
-    fromUserName?: string;
-    toUserId: string;
-    toUserName?: string;
-  }>;
+  expenses?: LedgerExpenseInput[];
+  settlements?: LedgerSettlementInput[];
+  fundAllocations?: LedgerFundAllocationInput[];
 }
 
 export function DebtBreakdownDialog({
   debt,
   onClose,
+  ownerId,
+  members = [],
   expenses = [],
   settlements = [],
   fundAllocations = [],
 }: DebtBreakdownDialogProps) {
-  const [activeTab, setActiveTab] = useState<"PAYER" | "RECEIVER">("PAYER");
+  const [activeView, setActiveView] = useState<"CATEGORY" | "LEDGER">("CATEGORY");
   const [showAllHistory, setShowAllHistory] = useState(false);
 
-  if (!debt) return null;
+  const memberNameMap = useMemo(() => {
+    const map = new Map<string, string>();
+    for (const m of members) {
+      if (m?.userId && m?.user?.displayName) {
+        map.set(m.userId, m.user.displayName);
+      }
+    }
+    if (debt) {
+      map.set(debt.fromUserId, debt.fromUserName);
+      map.set(debt.toUserId, debt.toUserName);
+    }
+    return map;
+  }, [members, debt]);
 
-  const { fromUserId, fromUserName, toUserId, toUserName, amount } = debt;
+  const effectiveOwnerId = ownerId || debt?.toUserId || "";
+  const subjectUserId = debt
+    ? debt.fromUserId === effectiveOwnerId
+      ? debt.toUserId
+      : debt.fromUserId
+    : "";
+  const subjectUserName = debt
+    ? debt.fromUserId === effectiveOwnerId
+      ? debt.toUserName
+      : debt.fromUserName
+    : "";
+  const ownerUserName = debt
+    ? debt.fromUserId === effectiveOwnerId
+      ? debt.fromUserName
+      : debt.toUserName
+    : "Trưởng nhóm";
 
-  // Tìm lần thanh toán gần nhất giữa 2 bên (từ 2 phía đã xác nhận)
-  const pairConfirmedSettlements = settlements
-    .filter(
-      (s) =>
-        s.isConfirmed &&
-        ((s.fromUserId === fromUserId && s.toUserId === toUserId) ||
-          (s.fromUserId === toUserId && s.toUserId === fromUserId))
-    )
-    .sort((a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime());
+  const isMemberOwesOwner = debt ? debt.fromUserId === subjectUserId : true;
 
-  const lastSettlement = pairConfirmedSettlements[0] || null;
-  const lastSettlementTime = lastSettlement ? new Date(lastSettlement.createdAt).getTime() : 0;
+  // Tính toàn bộ sổ cái của thành viên theo đúng công thức của calculateDebts
+  const fullLedger = useMemo(() => {
+    if (!debt || !subjectUserId) return null;
+    return calculateMemberLedger(
+      subjectUserId,
+      effectiveOwnerId,
+      expenses,
+      settlements,
+      fundAllocations,
+      memberNameMap
+    );
+  }, [debt, subjectUserId, effectiveOwnerId, expenses, settlements, fundAllocations, memberNameMap]);
 
-  // Lọc dữ liệu: Nếu showAllHistory = false, chỉ lấy các phát sinh TỪ SAU lần thanh toán gần nhất
-  const activeExpenses = expenses.filter(
-    (exp) =>
-      showAllHistory ||
-      lastSettlementTime === 0 ||
-      new Date(exp.date).getTime() > lastSettlementTime
-  );
+  // Tìm lần thanh toán đã xác nhận gần nhất có liên quan tới thành viên này
+  const lastSettlement = useMemo(() => {
+    if (!subjectUserId) return null;
+    const confirmed = settlements
+      .filter(
+        (s) =>
+          s.isConfirmed &&
+          s.fromUserId !== s.toUserId &&
+          (s.fromUserId === subjectUserId || s.toUserId === subjectUserId)
+      )
+      .sort((a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime());
+    return confirmed[0] || null;
+  }, [settlements, subjectUserId]);
 
-  const activeFundAllocations = fundAllocations.filter(
-    (fa) =>
-      showAllHistory ||
-      lastSettlementTime === 0 ||
-      new Date(fa.date).getTime() > lastSettlementTime
-  );
+  const periodData = useMemo(() => {
+    if (!fullLedger) return null;
 
-  const activeSettlements = settlements.filter(
-    (s) =>
-      showAllHistory ||
-      lastSettlementTime === 0 ||
-      new Date(s.createdAt).getTime() > lastSettlementTime
-  );
+    const cutoffTime = lastSettlement ? new Date(lastSettlement.createdAt).getTime() : 0;
+    const useCutoff = !showAllHistory && cutoffTime > 0;
 
-  const isPayerTab = activeTab === "PAYER";
+    let openingBalance = 0;
+    let visibleItems: LedgerItem[] = fullLedger.items;
 
-  // --- TÍNH TOÁN THEO CẶP GIAO DỊCH CHÍNH XÁC GIỮA (fromUserId - Người trả) VÀ (toUserId - Người nhận) ---
+    if (useCutoff) {
+      const beforeItems: LedgerItem[] = [];
+      const afterItems: LedgerItem[] = [];
+      for (const item of fullLedger.items) {
+        if (item.timestamp <= cutoffTime) {
+          beforeItems.push(item);
+        } else {
+          afterItems.push(item);
+        }
+      }
+      openingBalance = beforeItems.reduce((sum, i) => sum + i.delta, 0);
+      visibleItems = afterItems;
+    }
 
-  // 1. Các khoản split mà fromUserId (Người trả) tiêu dùng từ các hóa đơn do toUserId (Người nhận) đứng ra trả
-  const payerConsumedFromReceiver = activeExpenses
-    .filter((exp) => exp.paidById === toUserId)
-    .flatMap((exp) =>
-      exp.splits
-        .filter((s) => s.userId === fromUserId && s.amount > 0)
-        .map((s) => ({
-          expenseId: exp.id,
-          title: exp.title,
-          date: exp.date,
-          category: exp.category,
-          totalExpenseAmount: exp.amount,
-          splitAmount: s.amount,
-          paidById: exp.paidById,
-        }))
-    )
-    .sort((a, b) => new Date(b.date).getTime() - new Date(a.date).getTime());
+    const consumedItems = visibleItems.filter((i) => i.type === "EXPENSE_CONSUMED");
+    const paidForOthersItems = visibleItems.filter((i) => i.type === "EXPENSE_PAID_FOR_OTHERS");
+    const paidForFundItems = visibleItems.filter((i) => i.type === "EXPENSE_PAID_FOR_FUND");
+    const fundAllocationItems = visibleItems.filter((i) => i.type === "FUND_ALLOCATION");
+    const settlementItems = visibleItems.filter((i) => i.type === "SETTLEMENT");
 
-  const totalPayerConsumedFromReceiver = payerConsumedFromReceiver.reduce(
-    (sum, item) => sum + item.splitAmount,
-    0
-  );
+    const totalConsumed = consumedItems.reduce((sum, i) => sum + i.amount, 0);
+    const totalPaidForOthers = paidForOthersItems.reduce((sum, i) => sum + i.amount, 0);
+    const totalPaidForFund = paidForFundItems.reduce((sum, i) => sum + i.amount, 0);
+    const netFundAllocation = fundAllocationItems.reduce((sum, i) => sum + i.delta, 0);
+    const netSettlement = settlementItems.reduce((sum, i) => sum + i.delta, 0);
 
-  // 2. Các khoản split mà toUserId (Người nhận) tiêu dùng từ các hóa đơn do fromUserId (Người trả) đứng ra trả
-  const receiverConsumedFromPayer = activeExpenses
-    .filter((exp) => exp.paidById === fromUserId)
-    .flatMap((exp) =>
-      exp.splits
-        .filter((s) => s.userId === toUserId && s.amount > 0)
-        .map((s) => ({
-          expenseId: exp.id,
-          title: exp.title,
-          date: exp.date,
-          category: exp.category,
-          totalExpenseAmount: exp.amount,
-          splitAmount: s.amount,
-          paidById: exp.paidById,
-        }))
-    )
-    .sort((a, b) => new Date(b.date).getTime() - new Date(a.date).getTime());
+    const closingBalance =
+      openingBalance +
+      totalPaidForOthers +
+      totalPaidForFund -
+      totalConsumed +
+      netFundAllocation +
+      netSettlement;
 
-  const totalReceiverConsumedFromPayer = receiverConsumedFromPayer.reduce(
-    (sum, item) => sum + item.splitAmount,
-    0
-  );
+    // Tính số dư lũy kế (running balance) cho chế độ Sổ cái thời gian
+    const chronologicalAsc = [...visibleItems].sort((a, b) => a.timestamp - b.timestamp);
+    let running = openingBalance;
+    const ledgerRowsDesc = chronologicalAsc
+      .map((item) => {
+        running += item.delta;
+        return {
+          ...item,
+          runningBalance: running,
+        };
+      })
+      .reverse();
 
-  // 3. Tiền Quỹ nhóm giao dịch giữa 2 bên
-  const pairFundAllocations = activeFundAllocations.filter(
-    (fa) =>
-      (fa.fromUserId === toUserId && fa.toUserId === fromUserId) ||
-      (fa.fromUserId === fromUserId && fa.toUserId === toUserId)
-  );
+    return {
+      useCutoff,
+      openingBalance,
+      visibleItems,
+      consumedItems,
+      paidForOthersItems,
+      paidForFundItems,
+      fundAllocationItems,
+      settlementItems,
+      totalConsumed,
+      totalPaidForOthers,
+      totalPaidForFund,
+      netFundAllocation,
+      netSettlement,
+      closingBalance,
+      ledgerRowsDesc,
+    };
+  }, [fullLedger, lastSettlement, showAllHistory]);
 
-  const fundGivenReceiverToPayer = pairFundAllocations
-    .filter((fa) => fa.fromUserId === toUserId && fa.toUserId === fromUserId)
-    .reduce((sum, fa) => sum + fa.amount, 0);
+  if (!debt || !periodData) return null;
 
-  const fundGivenPayerToReceiver = pairFundAllocations
-    .filter((fa) => fa.fromUserId === fromUserId && fa.toUserId === toUserId)
-    .reduce((sum, fa) => sum + fa.amount, 0);
+  const { fromUserName, toUserName, amount } = debt;
+  const {
+    useCutoff,
+    openingBalance,
+    consumedItems,
+    paidForOthersItems,
+    paidForFundItems,
+    fundAllocationItems,
+    settlementItems,
+    totalConsumed,
+    totalPaidForOthers,
+    totalPaidForFund,
+    netFundAllocation,
+    netSettlement,
+    closingBalance,
+    ledgerRowsDesc,
+  } = periodData;
 
-  const netPairFund = fundGivenReceiverToPayer - fundGivenPayerToReceiver;
+  const roundedClosingAmount = Math.round(Math.abs(closingBalance));
 
-  // 4. Lịch sử chuyển trả trực tiếp đã xác nhận giữa 2 bên
-  const pairSettlementsList = activeSettlements.filter(
-    (s) =>
-      s.isConfirmed &&
-      ((s.fromUserId === fromUserId && s.toUserId === toUserId) ||
-        (s.fromUserId === toUserId && s.toUserId === fromUserId))
-  );
-
-  const settlementPaidPayerToReceiver = pairSettlementsList
-    .filter((s) => s.fromUserId === fromUserId && s.toUserId === toUserId)
-    .reduce((sum, s) => sum + s.amount, 0);
-
-  const settlementPaidReceiverToPayer = pairSettlementsList
-    .filter((s) => s.fromUserId === toUserId && s.toUserId === fromUserId)
-    .reduce((sum, s) => sum + s.amount, 0);
-
-  const netPairSettlement = settlementPaidPayerToReceiver - settlementPaidReceiverToPayer;
-
-  // --- TÍNH TOÁN SỐ DƯ RÒNG TUYỆT ĐỐI KHỚP NGUYÊN BẢN CÁC MỤC 1 + 2 + 3 + 4 ---
-  
-  // SỐ DƯ RÒNG DÀNH CHO PAYER (fromUserId):
-  // payerNetBalance = (- Tiền tiêu dùng từ HĐ do Receiver trả) + (+ Tiền ứng trước cho Receiver tiêu dùng) + (+ Tiền Quỹ nhận được) + (+ Tiền đã chuyển trả)
-  const payerNetBalance =
-    -totalPayerConsumedFromReceiver +
-    totalReceiverConsumedFromPayer +
-    netPairFund +
-    netPairSettlement;
-
-  // SỐ DƯ RÒNG DÀNH CHO RECEIVER (toUserId):
-  // receiverNetBalance = (+ Tiền ứng trả hộ Payer) - (- Tiền tiêu dùng từ HĐ do Payer trả) - (- Tiền Quỹ đã cấp) - (- Tiền đã nhận thanh toán)
-  const receiverNetBalance = -payerNetBalance;
-
-  // Chọn số dư ròng theo Tab đang mở
-  const currentNetBalance = isPayerTab ? payerNetBalance : receiverNetBalance;
-  const currentDisplayAmount = Math.abs(currentNetBalance);
-
-  // Helper hiển thị dấu chuẩn (+ / -) không bao giờ bị thừa hoặc lặp dấu
-  const formatSignedAmount = (val: number, positiveSign: string = "+", negativeSign: string = "") => {
-    if (val === 0) return "0 ₫";
-    if (val > 0) return `${positiveSign}${formatVND(val)}`;
-    return `${negativeSign}${formatVND(val)}`;
+  const formatSignedVND = (val: number) => {
+    const rounded = Math.round(val);
+    if (rounded === 0) return "0 ₫";
+    if (rounded > 0) return `+${formatVND(rounded)}`;
+    return `-${formatVND(Math.abs(rounded))}`;
   };
 
   return (
@@ -222,27 +237,40 @@ export function DebtBreakdownDialog({
             Bảng kê chi tiết hạch toán dư nợ
           </div>
           <DialogTitle className="text-lg font-bold flex items-center justify-between gap-2">
-            <span>
+            <span className="truncate">
               {fromUserName} <span className="text-muted-foreground font-normal">➔</span> {toUserName}
             </span>
-            <Badge variant="destructive" className="text-sm font-extrabold px-3 py-1 shrink-0">
-              {formatVND(currentDisplayAmount)}
+            <Badge
+              variant={isMemberOwesOwner ? "destructive" : "default"}
+              className={`text-sm font-extrabold px-3 py-1 shrink-0 ${
+                !isMemberOwesOwner ? "bg-emerald-600 hover:bg-emerald-700 text-white" : ""
+              }`}
+            >
+              {formatVND(amount)}
             </Badge>
           </DialogTitle>
           <DialogDescription className="text-xs text-muted-foreground pt-1">
-            Chi tiết các khoản phát sinh dư nợ đối soát trực tiếp giữa {fromUserName} và {toUserName}.
+            {isMemberOwesOwner ? (
+              <>
+                Sổ hạch toán tổng hợp của <strong className="text-foreground">{subjectUserName}</strong> trong toàn nhóm (gom thanh toán về Trưởng nhóm <strong className="text-foreground">{ownerUserName}</strong>).
+              </>
+            ) : (
+              <>
+                Sổ hạch toán tổng hợp của <strong className="text-foreground">{subjectUserName}</strong> trong toàn nhóm (Trưởng nhóm <strong className="text-foreground">{ownerUserName}</strong> đại diện nhóm hoàn trả).
+              </>
+            )}
           </DialogDescription>
 
-          {/* Alert / Filter Status Bar */}
+          {/* Period Filter Status Bar */}
           <div className="flex items-center justify-between bg-card border p-2 px-3 rounded-lg text-xs mt-3">
-            <span className="flex items-center gap-1.5 font-medium text-foreground">
+            <span className="flex items-center gap-1.5 font-medium text-foreground min-w-0">
               <Clock className="h-3.5 w-3.5 text-amber-500 shrink-0" />
-              {!showAllHistory && lastSettlement ? (
-                <span>
-                  Phát sinh từ lần thanh toán gần nhất (<strong>{formatDate(new Date(lastSettlement.createdAt))}</strong>)
+              {useCutoff && lastSettlement ? (
+                <span className="truncate">
+                  Phát sinh sau thanh toán gần nhất (<strong>{formatDate(new Date(lastSettlement.createdAt))}</strong>)
                 </span>
               ) : (
-                <span>Hiển thị tất cả lịch sử phát sinh</span>
+                <span>Đang hiển thị toàn bộ lịch sử phát sinh</span>
               )}
             </span>
             {lastSettlement && (
@@ -251,331 +279,453 @@ export function DebtBreakdownDialog({
                 onClick={() => setShowAllHistory(!showAllHistory)}
                 className="text-[11px] font-bold text-primary hover:underline cursor-pointer ml-2 shrink-0"
               >
-                {showAllHistory ? "Chỉ xem chưa thanh toán" : "Xem tất cả lịch sử"}
+                {showAllHistory ? "Xem từ lần trả gần nhất" : "Xem tất cả lịch sử"}
               </button>
             )}
           </div>
 
-          {/* Toggle Tab between Payer & Receiver */}
+          {/* View Mode Toggle: Categorized vs Chronological Ledger */}
           <div className="flex p-1 bg-muted rounded-lg mt-3 gap-1">
             <button
               type="button"
-              onClick={() => setActiveTab("PAYER")}
+              onClick={() => setActiveView("CATEGORY")}
               className={`flex-1 flex items-center justify-center gap-1.5 py-1.5 px-3 rounded-md text-xs font-semibold transition-all cursor-pointer select-none ${
-                isPayerTab
+                activeView === "CATEGORY"
                   ? "bg-background text-foreground shadow-xs"
                   : "text-muted-foreground hover:text-foreground"
               }`}
             >
-              <User className="h-3.5 w-3.5 text-rose-500" />
-              Chi tiết: {fromUserName} (Người trả)
+              <ListTree className="h-3.5 w-3.5 text-primary" />
+              Theo hạng mục
             </button>
             <button
               type="button"
-              onClick={() => setActiveTab("RECEIVER")}
+              onClick={() => setActiveView("LEDGER")}
               className={`flex-1 flex items-center justify-center gap-1.5 py-1.5 px-3 rounded-md text-xs font-semibold transition-all cursor-pointer select-none ${
-                !isPayerTab
+                activeView === "LEDGER"
                   ? "bg-background text-foreground shadow-xs"
                   : "text-muted-foreground hover:text-foreground"
               }`}
             >
-              <User className="h-3.5 w-3.5 text-emerald-500" />
-              Chi tiết: {toUserName} (Người nhận)
+              <History className="h-3.5 w-3.5 text-blue-500" />
+              Sổ cái thời gian ({ledgerRowsDesc.length})
             </button>
           </div>
         </DialogHeader>
 
         {/* Scrollable Body */}
         <div className="flex-1 overflow-y-auto p-5 space-y-5 scrollbar-thin">
-          {/* Tổng dư nợ Card */}
+          {/* Summary Formula Card */}
           <Card className="bg-primary/5 dark:bg-primary/10 border-primary/20">
-            <CardContent className="p-4 space-y-2.5">
+            <CardContent className="p-4 space-y-2">
               <div className="flex items-center justify-between text-xs font-bold text-primary mb-1">
                 <span className="flex items-center gap-1.5">
                   <Calculator className="h-4 w-4" />
-                  {isPayerTab ? `Tổng dư nợ (${fromUserName})` : `Quyền lợi thu nợ (${toUserName})`}
+                  Tổng hợp hạch toán của {subjectUserName}
                 </span>
-                {!showAllHistory && lastSettlement ? (
-                  <Badge variant="outline" className="text-[10px] font-normal">Chưa thanh toán</Badge>
-                ) : (
-                  <Badge variant="secondary" className="text-[10px] font-normal">Tất cả lịch sử</Badge>
-                )}
+                <Badge variant="outline" className="text-[10px] font-normal">
+                  {useCutoff ? "Kỳ hiện tại" : "Toàn bộ lịch sử"}
+                </Badge>
               </div>
 
-              {isPayerTab ? (
-                /* VIEW FOR PAYER (fromUserName) */
-                <div className="space-y-1.5 text-xs">
-                  <div className="flex justify-between items-center">
-                    <span className="text-muted-foreground">1. Tiền cá nhân tiêu dùng (HĐ do {toUserName} trả):</span>
-                    <span className="font-semibold text-rose-500">
-                      {totalPayerConsumedFromReceiver > 0 ? `-${formatVND(totalPayerConsumedFromReceiver)}` : "0 ₫"}
+              <div className="space-y-1.5 text-xs">
+                {/* Số dư kỳ trước mang sang (chỉ hiện khi đang cắt theo kỳ thanh toán gần nhất) */}
+                {useCutoff && (
+                  <div className="flex justify-between items-center pb-1 border-b border-border/50">
+                    <span className="text-muted-foreground flex items-center gap-1">
+                      Số dư kỳ trước mang sang:
+                    </span>
+                    <span
+                      className={`font-semibold ${
+                        Math.round(openingBalance) > 0
+                          ? "text-emerald-600 dark:text-emerald-400"
+                          : Math.round(openingBalance) < 0
+                          ? "text-rose-500"
+                          : "text-muted-foreground"
+                      }`}
+                    >
+                      {Math.round(openingBalance) === 0
+                        ? "0 ₫ (Đã tất toán)"
+                        : formatSignedVND(openingBalance)}
                     </span>
                   </div>
-                  <div className="flex justify-between items-center">
-                    <span className="text-muted-foreground">2. Tiền ứng trước cho {toUserName} tiêu dùng:</span>
-                    <span className="font-semibold text-emerald-600 dark:text-emerald-400">
-                      {totalReceiverConsumedFromPayer > 0 ? `+${formatVND(totalReceiverConsumedFromPayer)}` : "0 ₫"}
-                    </span>
-                  </div>
-                  {pairFundAllocations.length > 0 && (
-                    <div className="flex justify-between items-center">
-                      <span className="text-muted-foreground">3. Tiền Quỹ nhận từ / Cấp cho {toUserName}:</span>
-                      <span className="font-semibold text-purple-600 dark:text-purple-400">
-                        {formatSignedAmount(netPairFund)}
-                      </span>
-                    </div>
-                  )}
-                  {pairSettlementsList.length > 0 && (
-                    <div className="flex justify-between items-center">
-                      <span className="text-muted-foreground">
-                        {pairFundAllocations.length > 0 ? "4. Đã chuyển trả cho " : "3. Đã chuyển trả cho "}{toUserName}:
-                      </span>
-                      <span className="font-semibold text-blue-500">
-                        {formatSignedAmount(netPairSettlement)}
-                      </span>
-                    </div>
-                  )}
-                  <Separator className="my-2" />
-                  <div className="flex justify-between items-center font-bold text-sm">
-                    <span>
-                      {payerNetBalance < 0
-                        ? `Khoản nợ chốt phải trả cho ${toUserName}:`
-                        : payerNetBalance > 0
-                        ? `Khoản sẽ nhận lại từ ${toUserName}:`
-                        : `Đã thanh toán sòng phẳng (Dư nợ = 0 ₫)`}
-                    </span>
-                    {payerNetBalance !== 0 && (
-                      <span className={payerNetBalance < 0 ? "text-rose-600 dark:text-rose-400" : "text-emerald-600 dark:text-emerald-400"}>
-                        {formatVND(currentDisplayAmount)}
-                      </span>
-                    )}
-                  </div>
+                )}
+
+                <div className="flex justify-between items-center">
+                  <span className="text-muted-foreground">
+                    • Phần tiêu dùng (từ HĐ người khác trả):
+                  </span>
+                  <span className="font-semibold text-rose-500">
+                    {totalConsumed > 0 ? `-${formatVND(totalConsumed)}` : "0 ₫"}
+                  </span>
                 </div>
-              ) : (
-                /* VIEW FOR RECEIVER (toUserName) */
-                <div className="space-y-1.5 text-xs">
+
+                <div className="flex justify-between items-center">
+                  <span className="text-muted-foreground">
+                    • Tiền đã ứng trả hộ thành viên khác:
+                  </span>
+                  <span className="font-semibold text-emerald-600 dark:text-emerald-400">
+                    {totalPaidForOthers > 0 ? `+${formatVND(totalPaidForOthers)}` : "0 ₫"}
+                  </span>
+                </div>
+
+                {paidForFundItems.length > 0 && (
                   <div className="flex justify-between items-center">
-                    <span className="text-muted-foreground">1. Tiền đã ứng trả hộ {fromUserName}:</span>
-                    <span className="font-semibold text-emerald-600 dark:text-emerald-400">
-                      {totalPayerConsumedFromReceiver > 0 ? `+${formatVND(totalPayerConsumedFromReceiver)}` : "0 ₫"}
+                    <span className="text-muted-foreground">
+                      • Tiền tự ứng chi hộ Quỹ nhóm:
+                    </span>
+                    <span className="font-semibold text-amber-600 dark:text-amber-400">
+                      +{formatVND(totalPaidForFund)}
                     </span>
                   </div>
+                )}
+
+                {fundAllocationItems.length > 0 && (
                   <div className="flex justify-between items-center">
-                    <span className="text-muted-foreground">2. Tiền tiêu dùng từ HĐ do {fromUserName} trả:</span>
-                    <span className="font-semibold text-rose-500">
-                      {totalReceiverConsumedFromPayer > 0 ? `-${formatVND(totalReceiverConsumedFromPayer)}` : "0 ₫"}
+                    <span className="text-muted-foreground">
+                      • Cấp / phát tiền Quỹ nhóm:
+                    </span>
+                    <span className="font-semibold text-purple-600 dark:text-purple-400">
+                      {formatSignedVND(netFundAllocation)}
                     </span>
                   </div>
-                  {pairFundAllocations.length > 0 && (
-                    <div className="flex justify-between items-center">
-                      <span className="text-muted-foreground">3. Tiền Quỹ cấp cho / Nhận từ {fromUserName}:</span>
-                      <span className="font-semibold text-purple-600 dark:text-purple-400">
-                        {formatSignedAmount(-netPairFund)}
-                      </span>
-                    </div>
-                  )}
-                  {pairSettlementsList.length > 0 && (
-                    <div className="flex justify-between items-center">
-                      <span className="text-muted-foreground">
-                        {pairFundAllocations.length > 0 ? "4. Đã nhận thanh toán từ " : "3. Đã nhận thanh toán từ "}{fromUserName}:
-                      </span>
-                      <span className="font-semibold text-blue-500">
-                        {formatSignedAmount(-netPairSettlement)}
-                      </span>
-                    </div>
-                  )}
-                  <Separator className="my-2" />
-                  <div className="flex justify-between items-center font-bold text-sm">
-                    <span>
-                      {receiverNetBalance > 0
-                        ? `Khoản sẽ nhận lại từ ${fromUserName}:`
-                        : receiverNetBalance < 0
-                        ? `Khoản nợ chốt phải trả cho ${fromUserName}:`
-                        : `Đã thanh toán sòng phẳng (Dư nợ = 0 ₫)`}
+                )}
+
+                {settlementItems.length > 0 && (
+                  <div className="flex justify-between items-center">
+                    <span className="text-muted-foreground">
+                      • Đã thanh toán / nhận bù nợ:
                     </span>
-                    {receiverNetBalance !== 0 && (
-                      <span className={receiverNetBalance > 0 ? "text-emerald-600 dark:text-emerald-400" : "text-rose-600 dark:text-rose-400"}>
-                        {formatVND(currentDisplayAmount)}
-                      </span>
-                    )}
+                    <span className="font-semibold text-blue-600 dark:text-blue-400">
+                      {formatSignedVND(netSettlement)}
+                    </span>
                   </div>
+                )}
+
+                <Separator className="my-2" />
+
+                <div className="flex justify-between items-center font-bold text-sm">
+                  <span>
+                    {closingBalance < -0.01
+                      ? `Chốt dư nợ cần trả cho ${ownerUserName}:`
+                      : closingBalance > 0.01
+                      ? `Chốt số tiền được nhận từ ${ownerUserName}:`
+                      : "Đã thanh toán sòng phẳng (0 ₫)"}
+                  </span>
+                  {roundedClosingAmount > 0 && (
+                    <span
+                      className={
+                        closingBalance < 0
+                          ? "text-rose-600 dark:text-rose-400"
+                          : "text-emerald-600 dark:text-emerald-400"
+                      }
+                    >
+                      {formatVND(roundedClosingAmount)}
+                    </span>
+                  )}
+                </div>
+              </div>
+
+              {useCutoff && Math.round(openingBalance) !== 0 && (
+                <div className="flex items-start gap-1.5 pt-1 text-[11px] text-muted-foreground">
+                  <Info className="h-3.5 w-3.5 shrink-0 mt-0.5 text-amber-500" />
+                  <span>
+                    Kỳ trước còn dư {formatSignedVND(openingBalance)} (do thanh toán một phần hoặc có khoản phát sinh trước đó). Chọn &ldquo;Xem tất cả lịch sử&rdquo; để đối chiếu chi tiết.
+                  </span>
                 </div>
               )}
             </CardContent>
           </Card>
 
-          {/* Section 1: Hóa đơn tham gia chia tiền */}
-          <div className="space-y-3">
-            <div className="flex items-center justify-between">
-              <h4 className="text-xs font-bold text-foreground flex items-center gap-1.5 uppercase tracking-wide">
-                <Receipt className="h-4 w-4 text-rose-500" />
-                {isPayerTab
-                  ? `1. Hóa đơn ${fromUserName} tham gia chia tiền do ${toUserName} trả (${payerConsumedFromReceiver.length})`
-                  : `1. Hóa đơn ${toUserName} ứng trả hộ cho ${fromUserName} (${payerConsumedFromReceiver.length})`}
-              </h4>
-              <span className="text-xs font-semibold text-rose-500">
-                {isPayerTab ? `Tổn thất: -${formatVND(totalPayerConsumedFromReceiver)}` : `Đã ứng hộ: +${formatVND(totalPayerConsumedFromReceiver)}`}
-              </span>
-            </div>
+          {activeView === "CATEGORY" ? (
+            <div className="space-y-5">
+              {/* Section 1: Phần tiêu dùng từ hóa đơn người khác trả */}
+              <div className="space-y-2.5">
+                <div className="flex items-center justify-between">
+                  <h4 className="text-xs font-bold text-foreground flex items-center gap-1.5 uppercase tracking-wide">
+                    <Receipt className="h-4 w-4 text-rose-500" />
+                    1. Tham gia chia tiền ({consumedItems.length})
+                  </h4>
+                  <span className="text-xs font-semibold text-rose-500">
+                    {totalConsumed > 0 ? `-${formatVND(totalConsumed)}` : "0 ₫"}
+                  </span>
+                </div>
 
-            {payerConsumedFromReceiver.length === 0 ? (
-              <p className="text-xs text-muted-foreground italic bg-muted/40 p-3 rounded-lg text-center">
-                Không có hóa đơn chia tiền nào.
-              </p>
-            ) : (
-              <div className="space-y-2">
-                {payerConsumedFromReceiver.map((item, idx) => (
-                  <div
-                    key={`${item.expenseId}-${idx}`}
-                    className="flex items-center justify-between p-2.5 rounded-lg border bg-card text-xs hover:bg-accent/40 transition-colors"
-                  >
-                    <div className="min-w-0 pr-2">
-                      <p className="font-semibold text-foreground truncate">{item.title}</p>
-                      <p className="text-[10px] text-muted-foreground mt-0.5">
-                        {formatDate(new Date(item.date))} • Tổng HĐ: {formatVND(item.totalExpenseAmount)} (Do {toUserName} trả)
-                      </p>
-                    </div>
-                    <div className="text-right shrink-0">
-                      <p className="font-bold text-rose-500">-{formatVND(item.splitAmount)}</p>
-                      <span className="text-[10px] text-muted-foreground">Phần {fromUserName} nợ</span>
-                    </div>
-                  </div>
-                ))}
-              </div>
-            )}
-          </div>
-
-          {/* Section 2: Hóa đơn ứng tiền trước */}
-          <div className="space-y-3">
-            <div className="flex items-center justify-between">
-              <h4 className="text-xs font-bold text-foreground flex items-center gap-1.5 uppercase tracking-wide">
-                <CreditCard className="h-4 w-4 text-emerald-500" />
-                {isPayerTab
-                  ? `2. Hóa đơn ${fromUserName} tự ứng trả cho ${toUserName} (${receiverConsumedFromPayer.length})`
-                  : `2. Hóa đơn ${toUserName} tham gia chia tiền do ${fromUserName} trả (${receiverConsumedFromPayer.length})`}
-              </h4>
-              <span className="text-xs font-semibold text-emerald-600 dark:text-emerald-400">
-                {isPayerTab ? `Đã chi: +${formatVND(totalReceiverConsumedFromPayer)}` : `Tổn thất: -${formatVND(totalReceiverConsumedFromPayer)}`}
-              </span>
-            </div>
-
-            {receiverConsumedFromPayer.length === 0 ? (
-              <p className="text-xs text-muted-foreground italic bg-muted/40 p-3 rounded-lg text-center">
-                Không có hóa đơn đứng ra trả tiền nào.
-              </p>
-            ) : (
-              <div className="space-y-2">
-                {receiverConsumedFromPayer.map((exp, idx) => (
-                  <div
-                    key={`${exp.expenseId}-${idx}`}
-                    className="flex items-center justify-between p-2.5 rounded-lg border bg-card text-xs hover:bg-accent/40 transition-colors"
-                  >
-                    <div className="min-w-0 pr-2">
-                      <p className="font-semibold text-foreground truncate">{exp.title}</p>
-                      <p className="text-[10px] text-muted-foreground mt-0.5">
-                        {formatDate(new Date(exp.date))} • Do {fromUserName} trả
-                      </p>
-                    </div>
-                    <div className="text-right shrink-0">
-                      <p className="font-bold text-emerald-600 dark:text-emerald-400">+{formatVND(exp.splitAmount)}</p>
-                      <span className="text-[10px] text-muted-foreground">Phần {toUserName} nợ lại</span>
-                    </div>
-                  </div>
-                ))}
-              </div>
-            )}
-          </div>
-
-          {/* Section 3: Tiền cấp từ Quỹ nhóm */}
-          {pairFundAllocations.length > 0 && (
-            <div className="space-y-3">
-              <div className="flex items-center justify-between">
-                <h4 className="text-xs font-bold text-foreground flex items-center gap-1.5 uppercase tracking-wide">
-                  <Coins className="h-4 w-4 text-purple-500" />
-                  3. Tiền cấp từ Quỹ nhóm trực tiếp ({pairFundAllocations.length})
-                </h4>
-                <span className="text-xs font-semibold text-purple-600 dark:text-purple-400">
-                  {formatSignedAmount(netPairFund)}
-                </span>
-              </div>
-              <div className="space-y-2">
-                {pairFundAllocations.map((fa) => {
-                  const isRecipient = fa.toUserId === (isPayerTab ? fromUserId : toUserId);
-                  return (
-                    <div
-                      key={fa.id}
-                      className="flex items-center justify-between p-2.5 rounded-lg border bg-card text-xs"
-                    >
-                      <div className="flex items-center gap-2">
-                        <Coins className="h-4 w-4 text-purple-500 shrink-0" />
-                        <div>
-                          <p className="font-semibold">
-                            {isRecipient ? "Được cấp tiền từ Quỹ" : "Đã phát tiền Quỹ cho"}{" "}
-                            <span className="text-primary font-bold">
-                              {isRecipient ? (fa.fromUserName || "Quản lý quỹ") : (fa.toUserName || "Thành viên")}
-                            </span>
+                {consumedItems.length === 0 ? (
+                  <p className="text-xs text-muted-foreground italic bg-muted/40 p-3 rounded-lg text-center">
+                    Không có khoản tham gia chia tiền nào trong kỳ này.
+                  </p>
+                ) : (
+                  <div className="space-y-2">
+                    {consumedItems.map((item) => (
+                      <div
+                        key={item.id}
+                        className="flex items-center justify-between p-2.5 rounded-lg border bg-card text-xs hover:bg-accent/40 transition-colors"
+                      >
+                        <div className="min-w-0 pr-2">
+                          <p className="font-semibold text-foreground truncate">{item.title}</p>
+                          <p className="text-[10px] text-muted-foreground mt-0.5">
+                            {formatDate(new Date(item.date))} • Do{" "}
+                            <span className="font-medium text-foreground">{item.counterpartyName}</span> trả • Tổng HĐ:{" "}
+                            {formatVND(item.totalExpenseAmount ?? 0)}
                           </p>
-                          <p className="text-[10px] text-muted-foreground">
-                            {formatDate(new Date(fa.date))} {fa.note ? `• ${fa.note}` : ""}
+                        </div>
+                        <div className="text-right shrink-0">
+                          <p className="font-bold text-rose-500">-{formatVND(item.amount)}</p>
+                          <span className="text-[10px] text-muted-foreground">Phần {subjectUserName}</span>
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+                )}
+              </div>
+
+              {/* Section 2: Hóa đơn thành viên tự ứng trả hộ người khác */}
+              <div className="space-y-2.5">
+                <div className="flex items-center justify-between">
+                  <h4 className="text-xs font-bold text-foreground flex items-center gap-1.5 uppercase tracking-wide">
+                    <CreditCard className="h-4 w-4 text-emerald-500" />
+                    2. Ứng tiền trả hộ người khác ({paidForOthersItems.length})
+                  </h4>
+                  <span className="text-xs font-semibold text-emerald-600 dark:text-emerald-400">
+                    {totalPaidForOthers > 0 ? `+${formatVND(totalPaidForOthers)}` : "0 ₫"}
+                  </span>
+                </div>
+
+                {paidForOthersItems.length === 0 ? (
+                  <p className="text-xs text-muted-foreground italic bg-muted/40 p-3 rounded-lg text-center">
+                    Không có hóa đơn ứng trả hộ người khác nào trong kỳ này.
+                  </p>
+                ) : (
+                  <div className="space-y-2">
+                    {paidForOthersItems.map((item) => (
+                      <div
+                        key={item.id}
+                        className="flex items-center justify-between p-2.5 rounded-lg border bg-card text-xs hover:bg-accent/40 transition-colors"
+                      >
+                        <div className="min-w-0 pr-2">
+                          <p className="font-semibold text-foreground truncate">{item.title}</p>
+                          <p className="text-[10px] text-muted-foreground mt-0.5">
+                            {formatDate(new Date(item.date))} • Tổng HĐ: {formatVND(item.totalExpenseAmount ?? 0)}
+                            {(item.ownSplitAmount ?? 0) > 0
+                              ? ` • Phần bản thân: ${formatVND(item.ownSplitAmount ?? 0)}`
+                              : ""}
+                          </p>
+                        </div>
+                        <div className="text-right shrink-0">
+                          <p className="font-bold text-emerald-600 dark:text-emerald-400">
+                            +{formatVND(item.amount)}
+                          </p>
+                          <span className="text-[10px] text-muted-foreground">
+                            Trả hộ {item.otherCount} người
+                          </span>
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+                )}
+              </div>
+
+              {/* Section 3: Chi hộ Quỹ nhóm (nếu có) */}
+              {paidForFundItems.length > 0 && (
+                <div className="space-y-2.5">
+                  <div className="flex items-center justify-between">
+                    <h4 className="text-xs font-bold text-foreground flex items-center gap-1.5 uppercase tracking-wide">
+                      <Wallet className="h-4 w-4 text-amber-500" />
+                      Chi hộ Quỹ nhóm ({paidForFundItems.length})
+                    </h4>
+                    <span className="text-xs font-semibold text-amber-600 dark:text-amber-400">
+                      +{formatVND(totalPaidForFund)}
+                    </span>
+                  </div>
+                  <div className="space-y-2">
+                    {paidForFundItems.map((item) => (
+                      <div
+                        key={item.id}
+                        className="flex items-center justify-between p-2.5 rounded-lg border bg-card text-xs hover:bg-accent/40 transition-colors"
+                      >
+                        <div className="min-w-0 pr-2">
+                          <p className="font-semibold text-foreground truncate">{item.title}</p>
+                          <p className="text-[10px] text-muted-foreground mt-0.5">
+                            {formatDate(new Date(item.date))} • Nguồn: Quỹ nhóm (do {subjectUserName} chi ứng)
+                          </p>
+                        </div>
+                        <div className="text-right shrink-0">
+                          <p className="font-bold text-amber-600 dark:text-amber-400">
+                            +{formatVND(item.amount)}
+                          </p>
+                          <span className="text-[10px] text-muted-foreground">Quỹ hoàn lại</span>
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              )}
+
+              {/* Section 4: Cấp / phát tiền quỹ (nếu có) */}
+              {fundAllocationItems.length > 0 && (
+                <div className="space-y-2.5">
+                  <div className="flex items-center justify-between">
+                    <h4 className="text-xs font-bold text-foreground flex items-center gap-1.5 uppercase tracking-wide">
+                      <Coins className="h-4 w-4 text-purple-500" />
+                      Cấp / phát tiền Quỹ ({fundAllocationItems.length})
+                    </h4>
+                    <span className="text-xs font-semibold text-purple-600 dark:text-purple-400">
+                      {formatSignedVND(netFundAllocation)}
+                    </span>
+                  </div>
+                  <div className="space-y-2">
+                    {fundAllocationItems.map((item) => {
+                      const isPositive = item.delta >= 0;
+                      return (
+                        <div
+                          key={item.id}
+                          className="flex items-center justify-between p-2.5 rounded-lg border bg-card text-xs"
+                        >
+                          <div className="flex items-center gap-2 min-w-0 pr-2">
+                            <Coins className="h-4 w-4 text-purple-500 shrink-0" />
+                            <div className="min-w-0">
+                              <p className="font-semibold truncate">
+                                {item.title}{" "}
+                                <span className="text-primary font-bold">
+                                  ({item.counterpartyName})
+                                </span>
+                              </p>
+                              <p className="text-[10px] text-muted-foreground truncate">
+                                {formatDate(new Date(item.date))} {item.note ? `• ${item.note}` : ""}
+                              </p>
+                            </div>
+                          </div>
+                          <p
+                            className={`font-bold shrink-0 ${
+                              isPositive ? "text-purple-600 dark:text-purple-400" : "text-rose-500"
+                            }`}
+                          >
+                            {formatSignedVND(item.delta)}
+                          </p>
+                        </div>
+                      );
+                    })}
+                  </div>
+                </div>
+              )}
+
+              {/* Section 5: Thanh toán bù nợ đã xác nhận (nếu có) */}
+              {settlementItems.length > 0 && (
+                <div className="space-y-2.5">
+                  <div className="flex items-center justify-between">
+                    <h4 className="text-xs font-bold text-foreground flex items-center gap-1.5 uppercase tracking-wide">
+                      <ArrowRightLeft className="h-4 w-4 text-blue-500" />
+                      Lịch sử thanh toán đã xác nhận ({settlementItems.length})
+                    </h4>
+                    <span className="text-xs font-semibold text-blue-600 dark:text-blue-400">
+                      {formatSignedVND(netSettlement)}
+                    </span>
+                  </div>
+                  <div className="space-y-2">
+                    {settlementItems.map((item) => {
+                      const isPositive = item.delta >= 0;
+                      return (
+                        <div
+                          key={item.id}
+                          className="flex items-center justify-between p-2.5 rounded-lg border bg-card text-xs"
+                        >
+                          <div className="flex items-center gap-2 min-w-0 pr-2">
+                            <CheckCircle2 className="h-4 w-4 text-emerald-500 shrink-0" />
+                            <div className="min-w-0">
+                              <p className="font-semibold truncate">
+                                {item.direction === "PAID" ? "Đã chuyển trả" : "Đã nhận tiền từ"}{" "}
+                                <span className="text-primary font-bold">
+                                  {item.counterpartyName}
+                                </span>
+                              </p>
+                              <p className="text-[10px] text-muted-foreground truncate">
+                                {formatDate(new Date(item.date))} {item.note ? `• ${item.note}` : ""}
+                              </p>
+                            </div>
+                          </div>
+                          <p
+                            className={`font-bold shrink-0 ${
+                              isPositive ? "text-emerald-600 dark:text-emerald-400" : "text-rose-500"
+                            }`}
+                          >
+                            {formatSignedVND(item.delta)}
+                          </p>
+                        </div>
+                      );
+                    })}
+                  </div>
+                </div>
+              )}
+            </div>
+          ) : (
+            /* Chronological Ledger View (Sổ cái thời gian có số dư lũy kế) */
+            <div className="space-y-2.5">
+              {ledgerRowsDesc.length === 0 ? (
+                <p className="text-xs text-muted-foreground italic bg-muted/40 p-4 rounded-lg text-center">
+                  Không có giao dịch phát sinh nào trong khoảng thời gian này.
+                </p>
+              ) : (
+                <div className="space-y-2">
+                  {ledgerRowsDesc.map((row) => {
+                    const isPositive = row.delta >= 0;
+                    const typeBadge =
+                      row.type === "EXPENSE_CONSUMED"
+                        ? { label: "Tiêu dùng", cls: "bg-rose-500/10 text-rose-600 border-rose-500/20" }
+                        : row.type === "EXPENSE_PAID_FOR_OTHERS"
+                        ? { label: "Ứng trả hộ", cls: "bg-emerald-500/10 text-emerald-600 border-emerald-500/20" }
+                        : row.type === "EXPENSE_PAID_FOR_FUND"
+                        ? { label: "Chi hộ Quỹ", cls: "bg-amber-500/10 text-amber-600 border-amber-500/20" }
+                        : row.type === "FUND_ALLOCATION"
+                        ? { label: "Cấp quỹ", cls: "bg-purple-500/10 text-purple-600 border-purple-500/20" }
+                        : { label: "Thanh toán", cls: "bg-blue-500/10 text-blue-600 border-blue-500/20" };
+
+                    return (
+                      <div
+                        key={row.id}
+                        className="flex items-center justify-between gap-2 p-2.5 rounded-lg border bg-card text-xs hover:bg-accent/40 transition-colors"
+                      >
+                        <div className="min-w-0 flex-1">
+                          <div className="flex items-center gap-1.5">
+                            <Badge variant="outline" className={`text-[10px] px-1.5 py-0 font-medium shrink-0 ${typeBadge.cls}`}>
+                              {typeBadge.label}
+                            </Badge>
+                            <p className="font-semibold text-foreground truncate">{row.title}</p>
+                          </div>
+                          <p className="text-[10px] text-muted-foreground mt-0.5 truncate">
+                            {formatDate(new Date(row.date))}
+                            {row.counterpartyName ? ` • ${row.counterpartyName}` : ""}
+                            {row.note ? ` • ${row.note}` : ""}
+                          </p>
+                        </div>
+                        <div className="text-right shrink-0">
+                          <p
+                            className={`font-bold font-mono ${
+                              isPositive ? "text-emerald-600 dark:text-emerald-400" : "text-rose-500"
+                            }`}
+                          >
+                            {formatSignedVND(row.delta)}
+                          </p>
+                          <p className="text-[10px] text-muted-foreground font-mono">
+                            Dư: {formatSignedVND(row.runningBalance)}
                           </p>
                         </div>
                       </div>
-                      <p
-                        className={`font-bold ${
-                          isRecipient ? "text-purple-600 dark:text-purple-400" : "text-rose-500"
-                        }`}
-                      >
-                        {isRecipient ? "+" : "-"}{formatVND(fa.amount)}
-                      </p>
-                    </div>
-                  );
-                })}
-              </div>
-            </div>
-          )}
+                    );
+                  })}
+                </div>
+              )}
 
-          {/* Section 4: Lịch sử thanh toán bù nợ */}
-          {pairSettlementsList.length > 0 && (
-            <div className="space-y-3">
-              <div className="flex items-center justify-between">
-                <h4 className="text-xs font-bold text-foreground flex items-center gap-1.5 uppercase tracking-wide">
-                  <ArrowRightLeft className="h-4 w-4 text-blue-500" />
-                  {pairFundAllocations.length > 0 ? "4" : "3"}. Lịch sử thanh toán bù nợ trực tiếp ({pairSettlementsList.length})
-                </h4>
-              </div>
-              <div className="space-y-2">
-                {pairSettlementsList.map((s) => {
-                  const isPayer = s.fromUserId === (isPayerTab ? fromUserId : toUserId);
-                  return (
-                    <div
-                      key={s.id}
-                      className="flex items-center justify-between p-2.5 rounded-lg border bg-card text-xs"
-                    >
-                      <div className="flex items-center gap-2">
-                        <CheckCircle2 className="h-4 w-4 text-emerald-500 shrink-0" />
-                        <div>
-                          <p className="font-semibold">
-                            {isPayer ? "Đã chuyển trả" : "Đã nhận tiền từ"}{" "}
-                            <span className="text-primary font-bold">
-                              {isPayer ? s.toUserName : s.fromUserName}
-                            </span>
-                          </p>
-                          <p className="text-[10px] text-muted-foreground">
-                            {formatDate(new Date(s.createdAt))}
-                          </p>
-                        </div>
-                      </div>
-                      <p
-                        className={`font-bold ${
-                          isPayer ? "text-emerald-600 dark:text-emerald-400" : "text-rose-500"
-                        }`}
-                      >
-                        {isPayer ? "+" : "-"}{formatVND(s.amount)}
-                      </p>
-                    </div>
-                  );
-                })}
-              </div>
+              {useCutoff && (
+                <div className="flex items-center justify-between p-2.5 rounded-lg border border-dashed bg-muted/30 text-xs">
+                  <span className="font-medium text-muted-foreground">
+                    Số dư kỳ trước mang sang
+                  </span>
+                  <span className="font-bold font-mono">
+                    {formatSignedVND(openingBalance)}
+                  </span>
+                </div>
+              )}
             </div>
           )}
         </div>

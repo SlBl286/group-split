@@ -7,21 +7,25 @@ import { Progress, ProgressTrack, ProgressIndicator } from "@/components/ui/prog
 import {
   TrendingUp,
   Receipt,
-  Wallet,
   Layers,
   Inbox,
   Users,
-  ArrowRight,
+  ArrowUpRight,
+  ArrowDownLeft,
+  CheckCircle2,
+  ChevronRight,
+  Plus,
 } from "lucide-react";
 import Link from "next/link";
 import { calculateDebts } from "@/lib/debt-calculator";
 import { DashboardFilters } from "@/components/dashboard/dashboard-filters";
 import { SpendingDonutChart } from "@/components/dashboard/spending-donut-chart";
 import { SpendingChart } from "@/components/dashboard/spending-chart";
+import { Button } from "@/components/ui/button";
 import { startOfMonth, endOfMonth, format, addDays, addMonths } from "date-fns";
 
 export const metadata = {
-  title: "Quản lý Chi tiêu Cá nhân - GroupSplit",
+  title: "Tổng quan tài chính - GroupSplit",
 };
 
 interface SearchParams {
@@ -186,7 +190,6 @@ export default async function DashboardPage({
   const timeMap = new Map<string, number>();
 
   if (isMonthly) {
-    // Gom nhóm theo tháng: "MM/yyyy"
     let current = new Date(startDate);
     while (current <= endDate) {
       const key = current.toLocaleDateString("vi-VN", {
@@ -208,7 +211,6 @@ export default async function DashboardPage({
       }
     }
   } else {
-    // Gom nhóm theo ngày: "dd/MM"
     let current = new Date(startDate);
     while (current <= endDate) {
       const key = current.toLocaleDateString("vi-VN", {
@@ -303,263 +305,378 @@ export default async function DashboardPage({
     });
   }
 
+  // Tổng hợp vị thế tài chính ròng của người dùng trên toàn bộ các nhóm
+  const totalReceivable = groupBalances.reduce(
+    (sum, g) => (g.balance > 0.01 ? sum + g.balance : sum),
+    0
+  );
+  const totalPayable = groupBalances.reduce(
+    (sum, g) => (g.balance < -0.01 ? sum + Math.abs(g.balance) : sum),
+    0
+  );
+  const netBalance = totalReceivable - totalPayable;
+
+  // Sắp xếp nhóm có công nợ lên trước để người dùng thấy ngay nhóm cần chú ý
+  const sortedGroupBalances = [...groupBalances].sort(
+    (a, b) => Math.abs(b.balance) - Math.abs(a.balance)
+  );
+  const groupsNeedingAttention = sortedGroupBalances.filter(
+    (g) => Math.abs(g.balance) > 0.01
+  );
+
   return (
-    <div className="space-y-6">
-      {/* Tiêu đề trang */}
-      <div className="flex flex-col gap-1">
-        <h1 className="text-2xl font-bold tracking-tight">Quản lý chi tiêu cá nhân</h1>
-        <p className="text-muted-foreground text-sm">
-          Xin chào, <span className="font-medium text-foreground">{session!.user.name}</span>! Dưới đây là phân tích chi tiêu cá nhân của bạn.
-        </p>
+    <div className="space-y-8">
+      {/* Page Header */}
+      <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-3 animate-enter">
+        <div className="space-y-1">
+          <p className="text-xs font-medium text-muted-foreground">
+            Xin chào, {session!.user.name}
+          </p>
+          <h1 className="text-2xl sm:text-3xl font-bold tracking-tight text-foreground">
+            Tổng quan tài chính
+          </h1>
+        </div>
+        <Button asChild size="default" className="self-start sm:self-auto gap-1.5 font-semibold">
+          <Link href="/groups/new">
+            <Plus className="h-4 w-4" />
+            Tạo nhóm mới
+          </Link>
+        </Button>
       </div>
 
-      {/* Bộ lọc thời gian */}
-      <DashboardFilters from={formattedFrom} to={formattedTo} />
-
-      {/* Hàng thẻ thông tin chỉ số */}
-      <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
-        <Card className="border-0 shadow-sm bg-gradient-to-br from-primary/10 to-primary/5">
-          <CardContent className="p-5">
-            <div className="flex items-center justify-between mb-3">
-              <p className="text-sm text-muted-foreground">Tổng chi tiêu cá nhân</p>
-              <Wallet className="h-4 w-4 text-primary" />
+      {/* Hero Financial Position + Groups Needing Attention */}
+      <section className="grid grid-cols-1 lg:grid-cols-12 gap-5 animate-enter stagger-1">
+        {/* Signature Fintech Hero Card (Overall Net Balance) */}
+        <div className="lg:col-span-7 rounded-[24px] fintech-hero p-6 sm:p-7 flex flex-col justify-between space-y-6">
+          <div className="relative z-10 space-y-2.5">
+            <div className="flex items-center justify-between gap-2">
+              <span className="text-[11px] font-semibold uppercase tracking-wider text-slate-300/85">
+                Số dư ròng toàn bộ nhóm
+              </span>
+              <span
+                className={`inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-xs font-semibold backdrop-blur-md ${
+                  netBalance > 0.01
+                    ? "bg-emerald-400/15 text-emerald-300 ring-1 ring-emerald-400/25"
+                    : netBalance < -0.01
+                    ? "bg-rose-400/15 text-rose-300 ring-1 ring-rose-400/25"
+                    : "bg-white/10 text-slate-200 ring-1 ring-white/15"
+                }`}
+              >
+                {netBalance > 0.01 ? (
+                  <>
+                    <ArrowDownLeft className="h-3.5 w-3.5" />
+                    Được nhận lại
+                  </>
+                ) : netBalance < -0.01 ? (
+                  <>
+                    <ArrowUpRight className="h-3.5 w-3.5" />
+                    Cần thanh toán
+                  </>
+                ) : (
+                  <>
+                    <CheckCircle2 className="h-3.5 w-3.5" />
+                    Đã hạch toán sạch
+                  </>
+                )}
+              </span>
             </div>
-            <p className="text-2xl font-bold text-primary">
-              {formatVND(totalSpending)}
-            </p>
-            <p className="text-xs text-muted-foreground mt-1">Phần chi của bạn trong khoảng thời gian này</p>
-          </CardContent>
-        </Card>
 
-        <Card className="border-0 shadow-sm bg-gradient-to-br from-emerald-500/10 to-emerald-500/5">
-          <CardContent className="p-5">
-            <div className="flex items-center justify-between mb-3">
-              <p className="text-sm text-muted-foreground">Trung bình hàng ngày</p>
-              <TrendingUp className="h-4 w-4 text-emerald-500" />
+            <p
+              className={`text-3xl sm:text-[2.5rem] font-bold tracking-tight leading-none tnum ${
+                netBalance > 0.01
+                  ? "text-emerald-300"
+                  : netBalance < -0.01
+                  ? "text-rose-300"
+                  : "text-white"
+              }`}
+            >
+              {netBalance > 0.01 ? "+" : netBalance < -0.01 ? "-" : ""}
+              {formatVND(Math.abs(netBalance))}
+            </p>
+            <p className="text-xs text-slate-300/80">
+              {groupsNeedingAttention.length > 0
+                ? `${groupsNeedingAttention.length} nhóm đang có khoản công nợ chưa quyết toán`
+                : "Tất cả các nhóm của bạn hiện đã cân bằng công nợ"}
+            </p>
+          </div>
+
+          {/* Frosted Receivable / Payable Split */}
+          <div className="relative z-10 grid grid-cols-1 sm:grid-cols-2 gap-3 pt-1">
+            <div className="rounded-2xl bg-white/[0.07] border border-white/[0.09] backdrop-blur-md p-4 flex items-center justify-between gap-3">
+              <div className="space-y-0.5 min-w-0">
+                <p className="text-xs text-slate-300/80 font-medium">Bạn được nhận</p>
+                <p className="text-lg font-bold text-emerald-300 tnum truncate">
+                  +{formatVND(totalReceivable)}
+                </p>
+              </div>
+              <div className="w-9 h-9 rounded-xl bg-emerald-400/15 text-emerald-300 flex items-center justify-center shrink-0">
+                <ArrowDownLeft className="h-4 w-4" />
+              </div>
             </div>
-            <p className="text-2xl font-bold text-emerald-500">
-              {formatVND(dailyAverage)}
-            </p>
-            <p className="text-xs text-muted-foreground mt-1">Tính cho {daysDiff} ngày được lọc</p>
-          </CardContent>
-        </Card>
 
-        <Card className="border-0 shadow-sm bg-gradient-to-br from-blue-500/10 to-blue-500/5">
-          <CardContent className="p-5">
-            <div className="flex items-center justify-between mb-3">
-              <p className="text-sm text-muted-foreground">Số lượng giao dịch</p>
-              <Receipt className="h-4 w-4 text-blue-500" />
+            <div className="rounded-2xl bg-white/[0.07] border border-white/[0.09] backdrop-blur-md p-4 flex items-center justify-between gap-3">
+              <div className="space-y-0.5 min-w-0">
+                <p className="text-xs text-slate-300/80 font-medium">Bạn cần trả</p>
+                <p className="text-lg font-bold text-rose-300 tnum truncate">
+                  {totalPayable > 0.01 ? `-${formatVND(totalPayable)}` : formatVND(0)}
+                </p>
+              </div>
+              <div className="w-9 h-9 rounded-xl bg-rose-400/15 text-rose-300 flex items-center justify-center shrink-0">
+                <ArrowUpRight className="h-4 w-4" />
+              </div>
             </div>
-            <p className="text-2xl font-bold text-blue-500">
-              {transactionCount}
-            </p>
-            <p className="text-xs text-muted-foreground mt-1">Hóa đơn cá nhân đã tham gia chi tiêu</p>
-          </CardContent>
-        </Card>
-      </div>
+          </div>
+        </div>
 
-      {/* Lưới biểu đồ chính */}
-      <div className="grid grid-cols-1 lg:grid-cols-5 gap-6">
-        {/* Biểu đồ xu hướng */}
-        <Card className="lg:col-span-3">
-          <CardHeader className="pb-2">
-            <CardTitle className="text-base flex items-center gap-2">
-              <TrendingUp className="h-4 w-4 text-muted-foreground" />
-              Xu hướng chi tiêu
-            </CardTitle>
-          </CardHeader>
-          <CardContent>
-            <SpendingChart data={chartData} />
-          </CardContent>
-        </Card>
-
-        {/* Cơ cấu theo danh mục */}
-        <Card className="lg:col-span-2">
-          <CardHeader className="pb-2">
-            <CardTitle className="text-base flex items-center gap-2">
-              <Layers className="h-4 w-4 text-muted-foreground" />
-              Chi tiêu theo danh mục
-            </CardTitle>
-          </CardHeader>
-          <CardContent className="pt-2">
-            <SpendingDonutChart data={spendingByCategory} />
-          </CardContent>
-        </Card>
-      </div>
-
-      {/* Lưới chi tiết giao dịch và chi tiêu theo nhóm */}
-      <div className="grid grid-cols-1 lg:grid-cols-5 gap-6">
-        {/* Tiến trình theo Nhóm */}
-        <Card className="lg:col-span-2">
-          <CardHeader className="pb-2">
-            <CardTitle className="text-base flex items-center gap-2">
+        {/* Groups Balance Quick List */}
+        <Card className="lg:col-span-5 rounded-[24px] p-0 flex flex-col">
+          <CardHeader className="px-6 pt-5 pb-3 flex flex-row items-center justify-between">
+            <CardTitle className="text-sm font-semibold flex items-center gap-2">
               <Users className="h-4 w-4 text-muted-foreground" />
-              Chi tiêu theo nhóm
+              Số dư theo nhóm
             </CardTitle>
+            <Link
+              href="/groups"
+              className="text-xs font-medium text-primary hover:underline inline-flex items-center gap-0.5"
+            >
+              Tất cả ({groupBalances.length})
+              <ChevronRight className="h-3.5 w-3.5" />
+            </Link>
           </CardHeader>
-          <CardContent className="space-y-4">
-            {spendingByGroup.length === 0 ? (
-              <div className="text-center py-12 text-muted-foreground text-sm">
-                Không có dữ liệu chi tiêu theo nhóm
+          <CardContent className="px-3 pb-4 flex-1">
+            {sortedGroupBalances.length === 0 ? (
+              <div className="text-center py-10 px-4 text-muted-foreground text-xs space-y-2">
+                <p>Bạn chưa tham gia nhóm chi tiêu nào.</p>
+                <Button variant="outline" size="sm" asChild>
+                  <Link href="/groups/new">Tạo nhóm đầu tiên</Link>
+                </Button>
               </div>
             ) : (
-              spendingByGroup.map((item) => (
-                <div key={item.id} className="space-y-1.5">
-                  <div className="flex items-center justify-between text-xs">
-                    <span className="font-medium truncate max-w-[150px]">{item.name}</span>
-                    <span className="font-semibold text-muted-foreground">
-                      {formatVND(item.amount)} ({item.percentage.toFixed(0)}%)
-                    </span>
-                  </div>
-                  <Progress value={item.percentage} className="h-2">
-                    <ProgressTrack>
-                      <ProgressIndicator className="bg-primary rounded-full animate-pulse-once" />
-                    </ProgressTrack>
-                  </Progress>
-                </div>
-              ))
-            )}
-          </CardContent>
-        </Card>
-
-        {/* Lịch sử giao dịch chi tiết */}
-        <Card className="lg:col-span-3">
-          <CardHeader className="pb-2 flex flex-row items-center justify-between">
-            <CardTitle className="text-base flex items-center gap-2">
-              <Receipt className="h-4 w-4 text-muted-foreground" />
-              Lịch sử chi tiêu chi tiết
-            </CardTitle>
-            <Badge variant="outline" className="text-xs font-normal">
-              {expenses.length} giao dịch
-            </Badge>
-          </CardHeader>
-          <CardContent className="space-y-3">
-            {expenses.length === 0 ? (
-              <div className="text-center py-12 text-muted-foreground">
-                <Inbox className="h-10 w-10 mx-auto mb-2 opacity-30" />
-                <p className="text-sm">Không có giao dịch nào trong khoảng thời gian này 🎉</p>
-              </div>
-            ) : (
-              <div className="max-h-[350px] overflow-y-auto pr-1 space-y-3 scrollbar-thin">
-                {expenses.map((exp) => {
-                  const myShare = exp.splits[0]?.amount ?? 0;
-                  const catIcon = exp.categoryRel?.icon ?? "📦";
-                  const catName = exp.categoryRel?.name ?? exp.category ?? "Khác";
-                  const isPaidByMe = exp.paidById === userId;
-
+              <div className="divide-y divide-border/50 max-h-[240px] overflow-y-auto px-2">
+                {sortedGroupBalances.slice(0, 6).map((item) => {
+                  const isPos = item.balance > 0.01;
+                  const isNeg = item.balance < -0.01;
                   return (
-                    <div
-                      key={exp.id}
-                      className="flex items-center gap-3 p-3 rounded-xl border bg-card hover:bg-accent/40 transition-colors"
+                    <Link
+                      key={item.groupId}
+                      href={`/groups/${item.groupId}`}
+                      className="flex items-center justify-between gap-3 py-3 px-2 rounded-xl hover:bg-muted/60 transition-colors group"
                     >
-                      {/* Icon */}
-                      <div className="w-10 h-10 rounded-xl bg-muted flex items-center justify-center text-lg shrink-0">
-                        {catIcon}
+                      <div className="min-w-0">
+                        <p className="text-sm font-medium text-foreground truncate group-hover:text-primary transition-colors">
+                          {item.groupName}
+                        </p>
+                        <p className="text-xs text-muted-foreground">
+                          {isPos
+                            ? "Bạn được nhận"
+                            : isNeg
+                            ? "Bạn cần trả"
+                            : "Đã thanh toán xong"}
+                        </p>
                       </div>
-
-                      {/* Info */}
-                      <div className="flex-1 min-w-0">
-                        <div className="flex items-center justify-between gap-2">
-                          <p className="text-sm font-medium truncate">{exp.title}</p>
-                          <span className="text-xs text-muted-foreground shrink-0 font-mono">
-                            {formatDate(exp.date)}
-                          </span>
-                        </div>
-                        <div className="flex items-center gap-2 mt-0.5 text-xs text-muted-foreground">
-                          <span className="truncate max-w-[120px] font-medium text-foreground/70">
-                            {exp.group.name}
-                          </span>
-                          <span>•</span>
-                          <span className="truncate">{catName}</span>
-                          <span>•</span>
-                          <span>
-                            {isPaidByMe ? (
-                              <span className="text-emerald-500 font-medium">Bạn trả trước</span>
-                            ) : (
-                              <span>{exp.paidBy.displayName} trả trước</span>
-                            )}
-                          </span>
-                        </div>
-                      </div>
-
-                      {/* Amounts */}
-                      <div className="text-right shrink-0 flex flex-col items-end gap-0.5">
-                        <Badge variant="default" className="text-xs">
-                          {formatVND(myShare)}
-                        </Badge>
-                        <span className="text-[10px] text-muted-foreground">
-                          Tổng: {formatVND(exp.amount)}
+                      <div className="flex items-center gap-1.5 shrink-0">
+                        <span
+                          className={`text-sm font-semibold tnum ${
+                            isPos
+                              ? "text-positive"
+                              : isNeg
+                              ? "text-negative"
+                              : "text-muted-foreground"
+                          }`}
+                        >
+                          {isPos
+                            ? `+${formatVND(item.balance)}`
+                            : isNeg
+                            ? `-${formatVND(Math.abs(item.balance))}`
+                            : "0 đ"}
                         </span>
+                        <ChevronRight className="h-4 w-4 text-muted-foreground/60 group-hover:text-foreground transition-colors" />
                       </div>
-                    </div>
+                    </Link>
                   );
                 })}
               </div>
             )}
           </CardContent>
         </Card>
-      </div>
+      </section>
 
-      {/* Số dư nợ/Cần thanh toán theo nhóm */}
-      <Card>
-        <CardHeader className="pb-2">
-          <CardTitle className="text-base flex items-center gap-2">
-            <Users className="h-4 w-4 text-muted-foreground" />
-            Số dư nợ hoặc Cần thanh toán theo nhóm
-          </CardTitle>
-        </CardHeader>
-        <CardContent>
-          {groupBalances.length === 0 ? (
-            <div className="text-center py-6 text-muted-foreground text-sm">
-              Bạn chưa tham gia nhóm nào
+      {/* Personal Spending Analytics Section */}
+      <section className="space-y-5 animate-enter stagger-2">
+        <div className="flex flex-col md:flex-row md:items-center justify-between gap-3">
+          <div>
+            <h2 className="text-lg font-semibold tracking-tight text-foreground">
+              Phân tích chi tiêu cá nhân
+            </h2>
+            <p className="text-xs text-muted-foreground">
+              Thống kê phần chi của bạn trong {daysDiff} ngày được chọn
+            </p>
+          </div>
+          <DashboardFilters from={formattedFrom} to={formattedTo} />
+        </div>
+
+        {/* Unified 3-Metric Strip (No loud gradient cards) */}
+        <Card className="p-0 overflow-hidden">
+          <div className="grid grid-cols-1 sm:grid-cols-3 divide-y sm:divide-y-0 sm:divide-x divide-border/70">
+            <div className="p-5 sm:p-6 space-y-1">
+              <p className="text-xs font-medium text-muted-foreground">Tổng chi tiêu cá nhân</p>
+              <p className="text-2xl font-bold tracking-tight text-foreground tnum">
+                {formatVND(totalSpending)}
+              </p>
+              <p className="text-[11px] text-muted-foreground">Phần chia của bạn trong kỳ lọc</p>
             </div>
-          ) : (
-            <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-4">
-              {groupBalances.map((item) => (
-                <Link
-                  key={item.groupId}
-                  href={`/groups/${item.groupId}`}
-                  className="flex items-center justify-between p-4 rounded-xl border bg-card hover:bg-accent/40 transition-colors group"
-                >
-                  <div className="min-w-0">
-                    <p className="font-medium text-sm truncate group-hover:text-primary transition-colors">
-                      {item.groupName}
-                    </p>
-                    <p className="text-xs text-muted-foreground">
-                      {item.balance > 0.01 ? (
-                        <span className="text-emerald-500 font-medium">Bạn được nhận</span>
-                      ) : item.balance < -0.01 ? (
-                        <span className="text-rose-500 font-medium">Bạn cần trả</span>
-                      ) : (
-                        <span>Đã thanh toán xong</span>
-                      )}
-                    </p>
-                  </div>
-                  <div className="flex items-center gap-2 shrink-0">
-                    <Badge
-                      variant={
-                        item.balance > 0.01
-                          ? "default"
-                          : item.balance < -0.01
-                          ? "destructive"
-                          : "secondary"
-                      }
-                      className="text-xs"
-                    >
-                      {item.balance > 0.01
-                        ? `+${formatVND(item.balance)}`
-                        : item.balance < -0.01
-                        ? formatVND(item.balance)
-                        : "0đ"}
-                    </Badge>
-                    <ArrowRight className="h-4 w-4 text-muted-foreground group-hover:text-foreground transition-colors" />
-                  </div>
-                </Link>
-              ))}
+            <div className="p-5 sm:p-6 space-y-1">
+              <p className="text-xs font-medium text-muted-foreground">Trung bình mỗi ngày</p>
+              <p className="text-2xl font-bold tracking-tight text-foreground tnum">
+                {formatVND(dailyAverage)}
+              </p>
+              <p className="text-[11px] text-muted-foreground">Tính trên {daysDiff} ngày</p>
             </div>
-          )}
-        </CardContent>
-      </Card>
+            <div className="p-5 sm:p-6 space-y-1">
+              <p className="text-xs font-medium text-muted-foreground">Số hóa đơn tham gia</p>
+              <p className="text-2xl font-bold tracking-tight text-foreground tnum">
+                {transactionCount}
+              </p>
+              <p className="text-[11px] text-muted-foreground">Giao dịch đã được duyệt</p>
+            </div>
+          </div>
+        </Card>
+
+        {/* Charts Row */}
+        <div className="grid grid-cols-1 lg:grid-cols-5 gap-5">
+          <Card className="lg:col-span-3">
+            <CardHeader className="pb-2">
+              <CardTitle className="text-sm font-semibold flex items-center gap-2">
+                <TrendingUp className="h-4 w-4 text-muted-foreground" />
+                Xu hướng chi tiêu
+              </CardTitle>
+            </CardHeader>
+            <CardContent>
+              <SpendingChart data={chartData} />
+            </CardContent>
+          </Card>
+
+          <Card className="lg:col-span-2">
+            <CardHeader className="pb-2">
+              <CardTitle className="text-sm font-semibold flex items-center gap-2">
+                <Layers className="h-4 w-4 text-muted-foreground" />
+                Cơ cấu theo danh mục
+              </CardTitle>
+            </CardHeader>
+            <CardContent className="pt-2">
+              <SpendingDonutChart data={spendingByCategory} />
+            </CardContent>
+          </Card>
+        </div>
+
+        {/* Group Spending Breakdown + Grouped Transaction History */}
+        <div className="grid grid-cols-1 lg:grid-cols-5 gap-5">
+          <Card className="lg:col-span-2">
+            <CardHeader className="pb-2">
+              <CardTitle className="text-sm font-semibold flex items-center gap-2">
+                <Users className="h-4 w-4 text-muted-foreground" />
+                Chi tiêu theo nhóm
+              </CardTitle>
+            </CardHeader>
+            <CardContent className="space-y-4">
+              {spendingByGroup.length === 0 ? (
+                <div className="text-center py-10 text-muted-foreground text-xs">
+                  Chưa có dữ liệu chi tiêu trong khoảng thời gian này
+                </div>
+              ) : (
+                spendingByGroup.map((item) => (
+                  <div key={item.id} className="space-y-1.5">
+                    <div className="flex items-center justify-between text-xs gap-2">
+                      <span className="font-medium text-foreground truncate">{item.name}</span>
+                      <span className="font-semibold text-muted-foreground shrink-0 tnum">
+                        {formatVND(item.amount)} · {item.percentage.toFixed(0)}%
+                      </span>
+                    </div>
+                    <Progress value={item.percentage} className="h-1.5">
+                      <ProgressTrack>
+                        <ProgressIndicator className="bg-primary rounded-full" />
+                      </ProgressTrack>
+                    </Progress>
+                  </div>
+                ))
+              )}
+            </CardContent>
+          </Card>
+
+          <Card className="lg:col-span-3">
+            <CardHeader className="pb-2 flex flex-row items-center justify-between">
+              <CardTitle className="text-sm font-semibold flex items-center gap-2">
+                <Receipt className="h-4 w-4 text-muted-foreground" />
+                Giao dịch gần đây
+              </CardTitle>
+              <Badge variant="secondary" className="text-xs font-medium tnum">
+                {expenses.length} hóa đơn
+              </Badge>
+            </CardHeader>
+            <CardContent>
+              {expenses.length === 0 ? (
+                <div className="text-center py-12 text-muted-foreground">
+                  <Inbox className="h-9 w-9 mx-auto mb-2.5 opacity-30" />
+                  <p className="text-sm">Không có giao dịch nào trong khoảng thời gian này</p>
+                </div>
+              ) : (
+                <div className="max-h-[380px] overflow-y-auto divide-y divide-border/60 -mx-2 px-2">
+                  {expenses.map((exp) => {
+                    const myShare = exp.splits[0]?.amount ?? 0;
+                    const catIcon = exp.categoryRel?.icon ?? "📦";
+                    const catName = exp.categoryRel?.name ?? exp.category ?? "Khác";
+                    const isPaidByMe = exp.paidById === userId;
+
+                    return (
+                      <Link
+                        key={exp.id}
+                        href={`/groups/${exp.groupId}`}
+                        className="flex items-center gap-3.5 py-3 px-2 rounded-xl hover:bg-muted/50 transition-colors"
+                      >
+                        <div className="w-10 h-10 rounded-2xl bg-muted/80 flex items-center justify-center text-base shrink-0">
+                          {catIcon}
+                        </div>
+
+                        <div className="flex-1 min-w-0">
+                          <p className="text-sm font-medium text-foreground truncate">
+                            {exp.title}
+                          </p>
+                          <div className="flex items-center gap-1.5 mt-0.5 text-xs text-muted-foreground flex-wrap">
+                            <span className="truncate max-w-[130px] font-medium text-foreground/75">
+                              {exp.group.name}
+                            </span>
+                            <span>·</span>
+                            <span className="truncate">{catName}</span>
+                            <span>·</span>
+                            <span>
+                              {isPaidByMe ? (
+                                <span className="text-positive font-medium">Bạn trả</span>
+                              ) : (
+                                <span>{exp.paidBy.displayName} trả</span>
+                              )}
+                            </span>
+                            <span>·</span>
+                            <span className="tnum">{formatDate(exp.date)}</span>
+                          </div>
+                        </div>
+
+                        <div className="text-right shrink-0">
+                          <p className="text-sm font-semibold text-foreground tnum">
+                            {formatVND(myShare)}
+                          </p>
+                          <p className="text-[11px] text-muted-foreground tnum">
+                            Tổng {formatVND(exp.amount)}
+                          </p>
+                        </div>
+                      </Link>
+                    );
+                  })}
+                </div>
+              )}
+            </CardContent>
+          </Card>
+        </div>
+      </section>
     </div>
   );
 }

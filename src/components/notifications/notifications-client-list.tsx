@@ -168,26 +168,32 @@ export function NotificationsClientList({
   }
 
   return (
-    <div className="space-y-4">
+    <div className="space-y-4 animate-enter">
       {/* Controls */}
-      <div className="flex items-center justify-between gap-4">
-        <div className="flex items-center gap-2">
-          <Button
-            size="sm"
-            variant={filter === "ALL" ? "default" : "outline"}
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <div className="inline-flex items-center gap-0.5 p-1 rounded-xl bg-muted/90 border border-border/60">
+          <button
+            type="button"
             onClick={() => setFilter("ALL")}
-            className="h-8 text-xs font-semibold"
+            className={`px-3.5 py-1.5 rounded-[9px] text-xs font-medium transition-all cursor-pointer tnum ${
+              filter === "ALL"
+                ? "bg-card text-foreground font-semibold shadow-xs"
+                : "text-muted-foreground hover:text-foreground"
+            }`}
           >
             Tất cả ({notifications.length})
-          </Button>
-          <Button
-            size="sm"
-            variant={filter === "UNREAD" ? "default" : "outline"}
+          </button>
+          <button
+            type="button"
             onClick={() => setFilter("UNREAD")}
-            className="h-8 text-xs font-semibold"
+            className={`px-3.5 py-1.5 rounded-[9px] text-xs font-medium transition-all cursor-pointer tnum ${
+              filter === "UNREAD"
+                ? "bg-card text-foreground font-semibold shadow-xs"
+                : "text-muted-foreground hover:text-foreground"
+            }`}
           >
             Chưa đọc ({unreadCount})
-          </Button>
+          </button>
         </div>
 
         {unreadCount > 0 && (
@@ -205,8 +211,8 @@ export function NotificationsClientList({
       </div>
 
       {/* List */}
-      <Card>
-        <CardContent className="p-0 divide-y divide-border">
+      <Card className="p-0 overflow-hidden">
+        <CardContent className="p-0 divide-y divide-border/60">
           {filtered.length === 0 ? (
             <div className="p-12 text-center text-muted-foreground text-sm">
               <Bell className="h-10 w-10 mx-auto mb-2 opacity-30" />
