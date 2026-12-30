@@ -107,9 +107,9 @@ export function DashboardFilters({ from, to }: DashboardFiltersProps) {
   };
 
   return (
-    <div className="flex flex-col sm:flex-row gap-2.5 sm:items-center">
+    <div className="flex flex-col md:flex-row gap-2.5 md:items-center">
       {/* iOS Segmented Pill Bar */}
-      <div className="inline-flex flex-wrap items-center gap-0.5 p-1 rounded-xl bg-muted/90 border border-border/60">
+      <div className="flex flex-wrap items-center gap-0.5 p-1 rounded-xl bg-muted/90 border border-border/60">
         {PRESETS.map((preset) => {
           const active = isPresetActive(preset.id);
           return (
@@ -118,7 +118,7 @@ export function DashboardFilters({ from, to }: DashboardFiltersProps) {
               type="button"
               onClick={() => setPreset(preset.id)}
               className={cn(
-                "px-3 py-1.5 rounded-[9px] text-xs font-medium transition-all duration-150 cursor-pointer select-none",
+                "min-h-9 grow px-2 py-1.5 xl:px-3 rounded-[9px] text-xs font-medium transition-all duration-150 cursor-pointer select-none",
                 active
                   ? "bg-card text-foreground font-semibold shadow-xs"
                   : "text-muted-foreground hover:text-foreground"

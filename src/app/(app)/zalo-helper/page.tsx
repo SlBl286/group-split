@@ -106,7 +106,7 @@ export default function ZaloHelperPage() {
   return (
     <div className="max-w-4xl mx-auto space-y-6 pb-12">
       {/* Navigation Header */}
-      <div className="flex items-center justify-between">
+      <div className="flex flex-wrap gap-y-2 items-center justify-between">
         <Link
           href="/dashboard"
           className="inline-flex items-center gap-1.5 text-xs font-semibold text-muted-foreground hover:text-foreground transition-colors"
@@ -120,9 +120,9 @@ export default function ZaloHelperPage() {
       </div>
 
       {/* Main Card: Webhook Status */}
-      <Card className="border-blue-500/20 bg-gradient-to-br from-blue-500/5 via-transparent to-transparent">
+      <Card className="border-border bg-muted/30">
         <CardHeader>
-          <CardTitle className="text-xl font-bold flex items-center justify-between gap-2 text-foreground">
+          <CardTitle className="text-xl font-bold flex flex-wrap gap-y-2 items-center justify-between gap-2 text-foreground">
             <span className="flex items-center gap-2">
               <ShieldCheck className="h-5 w-5 text-blue-600" />
               Trạng thái Webhook Zalo Bot (`getWebhookInfo`)
@@ -144,13 +144,13 @@ export default function ZaloHelperPage() {
         <CardContent className="space-y-3">
           {webhookInfo ? (
             <div className="bg-card border rounded-xl p-3.5 font-mono text-xs space-y-2">
-              <div className="flex items-center justify-between">
+              <div className="flex flex-wrap gap-y-2 items-center justify-between">
                 <span className="text-muted-foreground font-semibold">Trạng thái Zalo Webhook:</span>
                 <Badge className={webhookInfo.result?.url ? "bg-emerald-500 text-white" : "bg-rose-500 text-white"}>
                   {webhookInfo.result?.url ? "🟢 ĐÃ KÍCH HOẠT" : "🔴 CHƯA KÍCH HOẠT"}
                 </Badge>
               </div>
-              <div className="flex items-center justify-between">
+              <div className="flex flex-wrap gap-y-2 items-center justify-between">
                 <span className="text-muted-foreground font-semibold">Webhook URL hiện tại:</span>
                 <span className="font-bold text-blue-600 dark:text-blue-400 select-all">
                   {webhookInfo.result?.url || "Chưa có URL"}
@@ -195,7 +195,7 @@ export default function ZaloHelperPage() {
 
       {/* Realtime Webhook Logs Section */}
       <div className="space-y-3">
-        <div className="flex items-center justify-between">
+        <div className="flex flex-wrap gap-y-2 items-center justify-between">
           <h3 className="text-sm font-bold flex items-center gap-2">
             <Activity className="h-4 w-4 text-emerald-500" />
             Nhật ký Tin nhắn Webhook thực tế nhận được ({webhookLogs.length})
@@ -226,7 +226,7 @@ export default function ZaloHelperPage() {
           <div className="space-y-4">
             {webhookLogs.map((log) => (
               <Card key={log.id} className="border hover:border-blue-500/30 transition-colors shadow-sm overflow-hidden">
-                <CardHeader className="py-2.5 px-4 bg-muted/40 flex flex-row items-center justify-between border-b">
+                <CardHeader className="py-2.5 px-4 bg-muted/40 flex flex-row flex-wrap gap-y-2 items-center justify-between border-b">
                   <div className="flex items-center gap-2 font-mono text-xs font-bold">
                     <Badge variant={log.status === 200 ? "default" : "destructive"} className="text-[10px]">
                       {log.method} {log.status}
@@ -241,7 +241,7 @@ export default function ZaloHelperPage() {
                 <CardContent className="p-4 space-y-3 font-mono text-xs">
                   {/* Action Summary */}
                   {log.response?.processedAction && (
-                    <div className="p-2.5 rounded-lg bg-blue-500/10 border border-blue-500/20 text-blue-700 dark:text-blue-300 font-sans text-xs flex items-center justify-between">
+                    <div className="p-2.5 rounded-lg bg-blue-500/10 border border-blue-500/20 text-blue-700 dark:text-blue-300 font-sans text-xs flex flex-wrap gap-y-2 items-center justify-between">
                       <span className="font-bold">⚡ Kết quả xử lý:</span>
                       <span>{log.response.processedAction}</span>
                     </div>

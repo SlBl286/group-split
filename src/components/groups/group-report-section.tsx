@@ -433,7 +433,7 @@ export function GroupReportSection({
   return (
     <div className="space-y-6">
       {/* Top Header & Actions Bar */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 bg-card p-4 rounded-2xl border shadow-xs">
+      <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4 bg-card p-4 rounded-2xl border shadow-xs">
         <div className="flex items-center gap-3">
           {isStandalone && (
             <Button asChild variant="outline" size="icon" className="h-9 w-9 shrink-0">
@@ -443,7 +443,7 @@ export function GroupReportSection({
             </Button>
           )}
           <div>
-            <div className="flex items-center gap-2">
+            <div className="flex flex-wrap items-center gap-2">
               <h2 className="text-lg sm:text-xl font-bold tracking-tight">
                 {isStandalone ? `Báo cáo thống kê: ${groupName}` : "Báo cáo & Thống kê chi tiêu"}
               </h2>
@@ -457,12 +457,12 @@ export function GroupReportSection({
           </div>
         </div>
 
-        <div className="flex flex-wrap items-center gap-2">
+        <div className="flex flex-wrap lg:shrink-0 items-center gap-2">
           {!isStandalone && (
             <Button asChild variant="outline" size="sm" className="h-9 text-xs gap-1.5 font-medium">
               <Link href={`/groups/${groupId}/reports`}>
                 <Maximize2 className="h-3.5 w-3.5" />
-                <span className="hidden sm:inline">Toàn màn hình</span>
+                <span className="sr-only sm:not-sr-only">Toàn màn hình</span>
               </Link>
             </Button>
           )}
@@ -493,7 +493,7 @@ export function GroupReportSection({
         <CardContent className="p-4 sm:p-5 space-y-4">
           <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-3">
             {/* iOS Segmented Presets */}
-            <div className="inline-flex flex-wrap items-center gap-0.5 p-1 rounded-xl bg-muted/90 border border-border/60">
+            <div className="grid grid-cols-3 sm:flex sm:flex-wrap items-center gap-0.5 p-1 rounded-xl bg-muted/90 border border-border/60">
               {[
                 { id: "today", label: "Hôm nay" },
                 { id: "7days", label: "7 ngày" },
@@ -507,7 +507,7 @@ export function GroupReportSection({
                   type="button"
                   onClick={() => handleSetPreset(p.id)}
                   className={cn(
-                    "px-3 py-1.5 rounded-[9px] text-xs font-medium transition-all duration-150 cursor-pointer select-none",
+                    "min-h-9 px-1 py-1.5 sm:px-3 rounded-[9px] text-xs font-medium transition-all duration-150 cursor-pointer select-none",
                     activePreset === p.id
                       ? "bg-card text-foreground font-semibold shadow-xs"
                       : "text-muted-foreground hover:text-foreground"
@@ -532,7 +532,7 @@ export function GroupReportSection({
           </div>
 
           {/* Sub Filters: Category, Member, Funding Source & Search */}
-          <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-3 pt-3 border-t border-border/60">
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 pt-3 border-t border-border/60">
             <div className="space-y-1.5">
               <label className="text-[11px] font-medium text-muted-foreground flex items-center gap-1">
                 <Filter className="h-3 w-3" /> Danh mục
@@ -632,7 +632,7 @@ export function GroupReportSection({
               <span className="text-xs font-medium text-muted-foreground">Tổng chi tiêu</span>
               <Wallet className="h-4 w-4 text-primary" />
             </div>
-            <p className="text-2xl font-bold tracking-tight text-foreground tnum truncate">
+            <p className="text-xl xl:text-2xl font-bold tracking-tight text-foreground tnum">
               {formatVND(totalSpend)}
             </p>
             <p className="text-[11px] text-muted-foreground">Trong kỳ lọc đã chọn</p>
@@ -644,7 +644,7 @@ export function GroupReportSection({
               <span className="text-xs font-medium text-muted-foreground">Số hóa đơn</span>
               <Receipt className="h-4 w-4 text-positive" />
             </div>
-            <p className="text-2xl font-bold tracking-tight text-foreground tnum">
+            <p className="text-xl xl:text-2xl font-bold tracking-tight text-foreground tnum">
               {filteredExpenses.length}{" "}
               <span className="text-xs font-medium text-muted-foreground">khoản</span>
             </p>
@@ -686,7 +686,7 @@ export function GroupReportSection({
               <span className="text-xs font-medium text-muted-foreground">Trung bình / ngày</span>
               <TrendingUp className="h-4 w-4 text-muted-foreground" />
             </div>
-            <p className="text-2xl font-bold tracking-tight text-foreground tnum truncate">
+            <p className="text-xl xl:text-2xl font-bold tracking-tight text-foreground tnum">
               {formatVND(avgPerDay)}
             </p>
             <p className="text-[11px] text-muted-foreground tnum">
@@ -790,7 +790,7 @@ export function GroupReportSection({
                 Chưa có dữ liệu danh mục trong khoảng thời gian này
               </div>
             ) : (
-              <div className="flex flex-col sm:flex-row items-center gap-4 sm:gap-6">
+              <div className="flex flex-wrap items-center justify-center gap-4">
                 {/* Donut Chart */}
                 <div className="h-44 w-44 shrink-0 relative">
                   <ResponsiveContainer width="100%" height="100%">
@@ -830,9 +830,9 @@ export function GroupReportSection({
                 </div>
 
                 {/* Legend List */}
-                <div className="flex-1 w-full max-h-[170px] overflow-y-auto pr-1 space-y-1.5 scrollbar-thin">
+                <div className="min-w-0 flex-[1_1_15rem] max-h-[170px] overflow-y-auto pr-1 space-y-1.5 scrollbar-thin">
                   {categoryChartData.map((item) => (
-                    <div key={item.name} className="flex items-center justify-between text-xs gap-2 py-0.5">
+                    <div key={item.name} className="flex flex-wrap items-center justify-between text-xs gap-2 py-0.5">
                       <div className="flex items-center gap-2 min-w-0">
                         <span
                           className="w-2.5 h-2.5 rounded-full shrink-0"
@@ -932,7 +932,7 @@ export function GroupReportSection({
 
       {/* Detailed Expenses Table */}
       <Card className="border shadow-xs">
-        <CardHeader className="p-4 pb-3 flex flex-row items-center justify-between">
+        <CardHeader className="p-4 pb-3 flex flex-row flex-wrap gap-2 items-center justify-between">
           <div>
             <CardTitle className="text-sm sm:text-base font-bold flex items-center gap-2">
               <Receipt className="h-4 w-4 text-primary" />
@@ -960,9 +960,9 @@ export function GroupReportSection({
               <p>Không tìm thấy khoản chi nào thỏa mãn điều kiện lọc</p>
             </div>
           ) : (
-            <div className="overflow-x-auto">
-              <table className="w-full text-xs">
-                <thead>
+            <div className="min-w-0">
+              <table className="w-full text-xs max-lg:block lg:table-fixed">
+                <thead className="max-lg:sr-only">
                   <tr className="border-b bg-muted/30 text-muted-foreground font-semibold">
                     <th className="py-2.5 px-3 text-left w-12">STT</th>
                     <th className="py-2.5 px-3 text-left w-24">Ngày</th>
@@ -973,21 +973,21 @@ export function GroupReportSection({
                     <th className="py-2.5 px-3 text-right w-32">Số tiền</th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-border/60">
+                <tbody className="max-lg:block divide-y divide-border/60">
                   {paginatedExpenses.map((e, index) => {
                     const rowNumber = (currentPage - 1) * pageSize + index + 1;
                     return (
-                      <tr key={e.id} className="hover:bg-muted/30 transition-colors">
-                        <td className="py-2.5 px-3 text-muted-foreground font-mono text-[11px]">
+                      <tr key={e.id} className="max-lg:grid max-lg:grid-cols-[minmax(0,1fr)_auto] max-lg:items-center max-lg:gap-x-2 max-lg:gap-y-1.5 max-lg:px-4 max-lg:py-3 max-lg:[&>td]:p-0 hover:bg-muted/30 transition-colors">
+                        <td className="max-lg:sr-only py-2.5 px-3 text-muted-foreground font-mono text-[11px]">
                           {rowNumber}
                         </td>
-                        <td className="py-2.5 px-3 text-muted-foreground whitespace-nowrap">
+                        <td className="max-lg:row-start-2 py-2.5 px-3 text-muted-foreground whitespace-nowrap">
                           {format(new Date(e.date), "dd/MM/yyyy")}
                         </td>
-                        <td className="py-2.5 px-3">
+                        <td className="max-lg:row-start-1 max-lg:col-start-1 py-2.5 px-3">
                           <Link
                             href={`/groups/${groupId}/expenses/${e.id}`}
-                            className="font-medium text-foreground hover:text-primary hover:underline line-clamp-1"
+                            className="font-medium text-foreground hover:text-primary hover:underline max-lg:text-sm lg:line-clamp-1"
                           >
                             {e.title}
                           </Link>
@@ -997,12 +997,12 @@ export function GroupReportSection({
                             </p>
                           )}
                         </td>
-                        <td className="py-2.5 px-3">
-                          <Badge variant="outline" className="text-[10px] font-normal px-2 py-0">
+                        <td className="max-lg:row-start-2 max-lg:col-start-2 max-lg:text-right py-2.5 px-3">
+                          <Badge variant="outline" className="max-w-full whitespace-normal text-[10px] font-normal px-2 py-0">
                             {e.category || "Khác"}
                           </Badge>
                         </td>
-                        <td className="py-2.5 px-3">
+                        <td className="max-lg:row-start-3 max-lg:col-start-1 py-2.5 px-3">
                           <div className="flex items-center gap-1.5 min-w-0">
                             <Avatar className="h-5 w-5 border shrink-0">
                               <AvatarImage src={e.paidBy.avatar || undefined} alt={e.paidBy.displayName} />
@@ -1010,12 +1010,12 @@ export function GroupReportSection({
                                 {getInitials(e.paidBy.displayName)}
                               </AvatarFallback>
                             </Avatar>
-                            <span className="truncate">{e.paidBy.displayName}</span>
+                            <span className="truncate"><span className="sr-only">Người trả </span>{e.paidBy.displayName}</span>
                           </div>
                         </td>
-                        <td className="py-2.5 px-3">
+                        <td className="max-lg:row-start-3 max-lg:col-start-2 max-lg:text-right py-2.5 px-3">
                           {e.fundingSource === "FUND" ? (
-                            <Badge className="bg-amber-500/10 text-amber-600 dark:text-amber-400 border-amber-500/20 text-[10px] font-normal">
+                            <Badge className="bg-pending/10 text-pending dark:text-pending border-pending/20 text-[10px] font-normal">
                               Quỹ nhóm
                             </Badge>
                           ) : (
@@ -1024,7 +1024,7 @@ export function GroupReportSection({
                             </Badge>
                           )}
                         </td>
-                        <td className="py-2.5 px-3 text-right font-bold text-foreground font-mono">
+                        <td className="max-lg:row-start-1 max-lg:col-start-2 max-lg:text-sm py-2.5 px-3 text-right font-bold text-foreground font-mono">
                           {formatVND(e.amount)}
                         </td>
                       </tr>
@@ -1037,7 +1037,7 @@ export function GroupReportSection({
 
           {/* Pagination Controls */}
           {totalPages > 1 && (
-            <div className="flex items-center justify-between p-3 border-t bg-muted/10 text-xs">
+            <div className="flex flex-wrap gap-2 items-center justify-between p-3 border-t bg-muted/10 text-xs">
               <span className="text-muted-foreground">
                 Trang {currentPage} / {totalPages} (Tổng {filteredExpenses.length} khoản)
               </span>

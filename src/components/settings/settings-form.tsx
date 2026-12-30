@@ -413,10 +413,10 @@ export function SettingsForm({ user }: { user: UserSettings }) {
   return (
     <div className="space-y-6">
       {!isSepayFullyConfigured && (
-        <Alert className="border-amber-500/30 bg-amber-500/5 text-amber-900 dark:text-amber-200">
-          <AlertTriangle className="h-5 w-5 text-amber-600 dark:text-amber-400 shrink-0 mt-0.5" />
+        <Alert className="border-pending/30 bg-pending/5 text-pending dark:text-pending">
+          <AlertTriangle className="h-5 w-5 text-pending dark:text-pending shrink-0 mt-0.5" />
           <div className="flex-1 space-y-1">
-            <AlertTitle className="font-semibold text-sm text-amber-800 dark:text-amber-300">
+            <AlertTitle className="font-semibold text-sm text-pending dark:text-pending">
               Tài khoản chưa hoàn tất kết nối SePay Webhook
             </AlertTitle>
             <AlertDescription className="text-xs text-muted-foreground leading-relaxed">
@@ -427,7 +427,7 @@ export function SettingsForm({ user }: { user: UserSettings }) {
             type="button"
             size="sm"
             onClick={() => setIsWizardOpen(true)}
-            className="bg-amber-600 hover:bg-amber-700 text-white font-medium text-xs gap-1.5 shrink-0"
+            className="bg-primary hover:bg-primary/90 text-white font-medium text-xs gap-1.5 shrink-0"
           >
             <Sparkles className="h-3.5 w-3.5" />
             Mở Hướng dẫn Từng bước
@@ -447,8 +447,8 @@ export function SettingsForm({ user }: { user: UserSettings }) {
         </CardHeader>
         <CardContent className="p-4 grid grid-cols-1 md:grid-cols-2 gap-3 text-xs">
           {/* Trưởng nhóm */}
-          <div className="p-3.5 rounded-xl border border-amber-500/20 bg-amber-500/5 dark:bg-amber-500/10 space-y-1.5">
-            <div className="flex items-center gap-2 font-bold text-amber-600 dark:text-amber-400">
+          <div className="p-3.5 rounded-xl border border-pending/20 bg-pending/5 dark:bg-pending/10 space-y-1.5">
+            <div className="flex items-center gap-2 font-bold text-pending dark:text-pending">
               <Crown className="h-4 w-4 shrink-0" />
               <span>Trưởng nhóm</span>
             </div>
@@ -530,7 +530,7 @@ export function SettingsForm({ user }: { user: UserSettings }) {
 
             {/* Email field with Smart 2-Step Verification Button */}
             <div className="pt-3 border-t space-y-3">
-              <div className="flex items-center justify-between">
+              <div className="flex flex-wrap gap-2 items-center justify-between">
                 <Label className="text-sm font-semibold flex items-center gap-1.5">
                   <Mail className="h-4 w-4 text-muted-foreground" />
                   Địa chỉ Email tài khoản
@@ -542,7 +542,7 @@ export function SettingsForm({ user }: { user: UserSettings }) {
                       Đã xác thực
                     </Badge>
                   ) : (
-                    <Badge variant="outline" className="bg-amber-500/10 text-amber-600 dark:text-amber-400 border-amber-500/30 text-[11px] font-medium gap-1">
+                    <Badge variant="outline" className="bg-pending/10 text-pending dark:text-pending border-pending/30 text-[11px] font-medium gap-1">
                       <AlertTriangle className="h-3 w-3" />
                       Chưa xác thực
                     </Badge>
@@ -658,7 +658,7 @@ export function SettingsForm({ user }: { user: UserSettings }) {
 
             {/* Live VietQR Card & QR Code Preview */}
             {bankName && accountNumber && (
-              <div className="p-4 sm:p-5 rounded-2xl bg-gradient-to-br from-slate-950 via-slate-900 to-slate-950 text-white shadow-lg border border-slate-800 space-y-4">
+              <div className="p-4 sm:p-5 rounded-2xl bg-[#29341f] text-white shadow-lg border border-[#3a4a2e] space-y-4">
                 <div className="flex flex-col sm:flex-row items-center justify-between gap-4">
                   {/* Thông tin thẻ */}
                   <div className="space-y-3 flex-1 w-full text-center sm:text-left">
@@ -791,7 +791,7 @@ export function SettingsForm({ user }: { user: UserSettings }) {
                 type="button"
                 onClick={() => setIsWizardOpen(true)}
                 variant="secondary"
-                className="w-full h-10 font-semibold text-xs sm:text-sm gap-2"
+                className="w-full min-h-10 h-auto whitespace-normal py-2 font-semibold text-xs sm:text-sm gap-2"
               >
                 <Sparkles className="h-4 w-4 text-primary" />
                 Mở Hướng dẫn Tích hợp Chi tiết (Từng bước)
@@ -801,7 +801,7 @@ export function SettingsForm({ user }: { user: UserSettings }) {
         </Card>
 
         {/* Submit Main Settings */}
-        <Button type="submit" className="w-full h-11 text-base font-bold" disabled={loading}>
+        <Button type="submit" className="w-full min-h-11 h-auto whitespace-normal py-2 text-sm sm:text-base font-bold" disabled={loading}>
           {loading ? (
             <>
               <Loader2 className="mr-2 h-4 w-4 animate-spin" />
@@ -816,7 +816,7 @@ export function SettingsForm({ user }: { user: UserSettings }) {
       {/* Change Password Card Section with OTP support */}
       <Card className="border border-border/80 shadow-xs">
         <CardHeader className="pb-3 border-b bg-muted/20">
-          <div className="flex items-center justify-between">
+          <div className="flex flex-wrap gap-2 items-center justify-between">
             <CardTitle className="text-base font-bold flex items-center gap-2 text-foreground">
               <Lock className="h-4 w-4 text-primary" />
               Bảo mật & Đổi mật khẩu
@@ -826,7 +826,7 @@ export function SettingsForm({ user }: { user: UserSettings }) {
                 <ShieldCheck className="h-3 w-3" /> Đã bảo vệ bằng OTP
               </Badge>
             ) : (
-              <Badge variant="outline" className="bg-amber-500/10 text-amber-600 dark:text-amber-400 border-amber-500/30 text-xs font-semibold gap-1">
+              <Badge variant="outline" className="bg-pending/10 text-pending dark:text-pending border-pending/30 text-xs font-semibold gap-1">
                 <AlertTriangle className="h-3 w-3" /> Chưa thiết lập kênh OTP
               </Badge>
             )}
@@ -838,10 +838,10 @@ export function SettingsForm({ user }: { user: UserSettings }) {
         <CardContent className="p-5 space-y-4">
           {/* Cảnh báo nếu chưa có cả Email lẫn Zalo */}
           {!(hasEmail || hasZalo) && (
-            <Alert className="border-amber-500/40 bg-amber-500/10 text-amber-900 dark:text-amber-200">
-              <ShieldAlert className="h-5 w-5 text-amber-600 dark:text-amber-400 shrink-0 mt-0.5" />
+            <Alert className="border-pending/40 bg-pending/10 text-pending dark:text-pending">
+              <ShieldAlert className="h-5 w-5 text-pending dark:text-pending shrink-0 mt-0.5" />
               <div className="space-y-1.5 flex-1">
-                <AlertTitle className="font-bold text-sm text-amber-800 dark:text-amber-300">
+                <AlertTitle className="font-bold text-sm text-pending dark:text-pending">
                   Yêu cầu thiết lập Kênh bảo mật trước khi đổi mật khẩu
                 </AlertTitle>
                 <AlertDescription className="text-xs leading-relaxed text-muted-foreground">
@@ -1019,7 +1019,7 @@ export function SettingsForm({ user }: { user: UserSettings }) {
               <Button
                 type="submit"
                 variant="outline"
-                className="w-full sm:w-auto h-10 font-bold text-xs sm:text-sm px-6 bg-primary/5 border-primary/20 hover:bg-primary hover:text-primary-foreground transition-all disabled:opacity-50"
+                className="w-full sm:w-auto min-h-10 h-auto whitespace-normal py-2 font-bold text-xs sm:text-sm px-6 bg-primary/5 border-primary/20 hover:bg-primary hover:text-primary-foreground transition-all disabled:opacity-50"
                 disabled={passwordLoading || !(hasEmail || hasZalo)}
               >
                 {passwordLoading ? (
@@ -1098,7 +1098,7 @@ export function SettingsForm({ user }: { user: UserSettings }) {
                   />
                 </div>
 
-                <DialogFooter className="gap-2 sm:gap-0 pt-2">
+                <DialogFooter className="gap-2 pt-2">
                   <Button
                     type="button"
                     variant="outline"
@@ -1131,11 +1131,11 @@ export function SettingsForm({ user }: { user: UserSettings }) {
           {emailModalStep === "VERIFY_OLD" && (
             <>
               <DialogHeader>
-                <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-full bg-amber-500/10 text-amber-600 mb-2">
+                <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-full bg-pending/10 text-pending mb-2">
                   <ShieldCheck className="h-6 w-6" />
                 </div>
                 <div className="flex justify-center mb-1">
-                  <Badge variant="outline" className="bg-amber-500/10 text-amber-600 border-amber-500/30 text-[11px] font-semibold">
+                  <Badge variant="outline" className="bg-pending/10 text-pending border-pending/30 text-[11px] font-semibold">
                     Bước 1/2: Xác thực Email cũ
                   </Badge>
                 </div>
@@ -1165,7 +1165,7 @@ export function SettingsForm({ user }: { user: UserSettings }) {
                   />
                 </div>
 
-                <div className="flex items-center justify-between pt-1 text-xs">
+                <div className="flex flex-wrap gap-2 items-center justify-between pt-1 text-xs">
                   <span className="text-muted-foreground">Chưa nhận được mã?</span>
                   <Button
                     type="button"
@@ -1184,7 +1184,7 @@ export function SettingsForm({ user }: { user: UserSettings }) {
                   </Button>
                 </div>
 
-                <DialogFooter className="gap-2 sm:gap-0 pt-2">
+                <DialogFooter className="gap-2 pt-2">
                   <Button
                     type="button"
                     variant="outline"
@@ -1195,7 +1195,7 @@ export function SettingsForm({ user }: { user: UserSettings }) {
                   </Button>
                   <Button
                     type="submit"
-                    className="w-full sm:w-auto font-bold bg-amber-600 hover:bg-amber-700 text-white gap-1.5"
+                    className="w-full sm:w-auto font-bold bg-primary hover:bg-primary/90 text-white gap-1.5"
                     disabled={emailActionLoading || emailOtpCode.length !== 6}
                   >
                     {emailActionLoading ? (
@@ -1251,7 +1251,7 @@ export function SettingsForm({ user }: { user: UserSettings }) {
                   />
                 </div>
 
-                <div className="flex items-center justify-between pt-1 text-xs">
+                <div className="flex flex-wrap gap-2 items-center justify-between pt-1 text-xs">
                   <span className="text-muted-foreground">Chưa nhận được mã?</span>
                   <Button
                     type="button"
@@ -1270,7 +1270,7 @@ export function SettingsForm({ user }: { user: UserSettings }) {
                   </Button>
                 </div>
 
-                <DialogFooter className="gap-2 sm:gap-0 pt-2">
+                <DialogFooter className="gap-2 pt-2">
                   <Button
                     type="button"
                     variant="outline"
@@ -1336,7 +1336,7 @@ export function SettingsForm({ user }: { user: UserSettings }) {
               </p>
             </div>
 
-            <div className="flex items-center justify-between pt-1 text-xs">
+            <div className="flex flex-wrap gap-2 items-center justify-between pt-1 text-xs">
               <span className="text-muted-foreground">Chưa nhận được mã?</span>
               <Button
                 type="button"
@@ -1355,7 +1355,7 @@ export function SettingsForm({ user }: { user: UserSettings }) {
               </Button>
             </div>
 
-            <DialogFooter className="gap-2 sm:gap-0 pt-2">
+            <DialogFooter className="gap-2 pt-2">
               <Button
                 type="button"
                 variant="outline"

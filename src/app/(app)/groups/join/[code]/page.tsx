@@ -2,6 +2,7 @@ import { auth } from "@/auth";
 import { prisma } from "@/lib/prisma";
 import { redirect } from "next/navigation";
 import { JoinGroupButton } from "@/components/groups/join-group-button";
+import { GroupAvatar } from "@/components/groups/group-avatar";
 import { Card, CardContent } from "@/components/ui/card";
 import { Users, XCircle } from "lucide-react";
 import Link from "next/link";
@@ -35,7 +36,7 @@ export default async function JoinGroupPage({
 
   if (!group) {
     return (
-      <div className="min-h-screen flex items-center justify-center p-4">
+      <div className="min-h-[calc(100dvh-14rem)] flex items-center justify-center py-4 lg:min-h-[calc(100dvh-12rem)]">
         <Card className="w-full max-w-sm text-center">
           <CardContent className="py-12">
             <XCircle className="h-12 w-12 mx-auto mb-4 text-destructive opacity-70" />
@@ -67,14 +68,12 @@ export default async function JoinGroupPage({
   });
 
   return (
-    <div className="min-h-screen flex items-center justify-center p-4 bg-background">
-      <div className="absolute inset-0 -z-10 [background:radial-gradient(ellipse_at_top,_var(--tw-gradient-stops))] from-primary/10 via-background to-background" />
+    <div className="min-h-[calc(100dvh-14rem)] flex items-center justify-center py-4 lg:min-h-[calc(100dvh-12rem)] bg-background">
+      <div className="absolute inset-0 -z-10 bg-background" />
 
       <Card className="w-full max-w-sm">
         <CardContent className="py-8 text-center">
-          <div className="w-16 h-16 rounded-2xl bg-gradient-to-br from-primary to-primary/60 flex items-center justify-center mx-auto mb-4 text-primary-foreground text-2xl font-bold">
-            {group.name[0].toUpperCase()}
-          </div>
+          <GroupAvatar src={group.avatar} className="mx-auto mb-4 size-16" />
 
           <h1 className="text-xl font-bold mb-1">{group.name}</h1>
           {group.description && (

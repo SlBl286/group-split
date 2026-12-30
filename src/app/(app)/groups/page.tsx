@@ -1,13 +1,13 @@
 import { auth } from "@/auth";
 import { prisma } from "@/lib/prisma";
-import { formatVND, formatDate, getInitials } from "@/lib/utils/format";
+import { formatVND, formatDate } from "@/lib/utils/format";
 import { calculateDebts } from "@/lib/debt-calculator";
 import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import Link from "next/link";
 import { Plus, Users, ChevronRight, Crown, ArrowDownLeft, ArrowUpRight, CheckCircle2 } from "lucide-react";
-import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
+import { GroupAvatar } from "@/components/groups/group-avatar";
 
 export const metadata = {
   title: "Nhóm của tôi - GroupSplit",
@@ -65,9 +65,9 @@ export default async function GroupsPage() {
 
   return (
     <div className="space-y-6">
-      <div className="flex items-end justify-between gap-4">
+      <div className="flex flex-wrap items-center justify-between gap-2">
         <div className="space-y-1">
-          <h1 className="text-2xl sm:text-3xl font-bold tracking-tight">Nhóm chi tiêu</h1>
+          <h1 className="text-xl sm:text-3xl font-bold tracking-tight">Nhóm chi tiêu</h1>
           <p className="text-muted-foreground text-sm">
             {memberships.length} nhóm đang tham gia
           </p>
@@ -130,22 +130,11 @@ export default async function GroupsPage() {
             return (
               <Link key={group.id} href={`/groups/${group.id}`} className="group block animate-enter">
                 <Card className="h-full card-interactive hover:border-primary/40">
-                  <CardContent className="p-5 flex flex-col justify-between h-full gap-4">
+                  <CardContent className="p-4 sm:p-5 flex flex-col justify-between h-full gap-4">
                     {/* Group identity */}
-                    <div className="flex items-start justify-between gap-3">
+                    <div className="flex flex-wrap items-start justify-between gap-3">
                       <div className="flex items-center gap-3 min-w-0">
-                        <Avatar className="h-11 w-11 border border-border/70 rounded-2xl shrink-0">
-                          {group.avatar && (
-                            <AvatarImage
-                              src={group.avatar}
-                              alt={group.name}
-                              className="object-cover rounded-2xl"
-                            />
-                          )}
-                          <AvatarFallback className="bg-primary/10 text-primary text-sm font-bold rounded-2xl">
-                            {getInitials(group.name)}
-                          </AvatarFallback>
-                        </Avatar>
+                        <GroupAvatar src={group.avatar} />
                         <div className="min-w-0">
                           <h2 className="font-semibold text-base text-foreground truncate group-hover:text-primary transition-colors">
                             {group.name}
@@ -173,7 +162,7 @@ export default async function GroupsPage() {
                     </div>
 
                     {/* User's live balance in group */}
-                    <div className="rounded-2xl bg-muted/50 px-4 py-3 flex items-center justify-between gap-2">
+                    <div className="rounded-2xl bg-muted/50 px-4 py-3 flex flex-wrap items-center justify-between gap-2">
                       <div className="space-y-0.5">
                         <p className="text-[11px] font-medium text-muted-foreground">
                           {isPositive
@@ -218,7 +207,7 @@ export default async function GroupsPage() {
                     </div>
 
                     {/* Footer stats */}
-                    <div className="flex items-center justify-between text-xs text-muted-foreground pt-1 border-t border-border/50">
+                    <div className="flex flex-wrap items-center justify-between text-xs text-muted-foreground pt-1 border-t border-border/50">
                       <div className="flex items-center gap-3 tnum">
                         <span>{activeMembersCount} thành viên</span>
                         <span>·</span>

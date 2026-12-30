@@ -245,9 +245,9 @@ export default function AdminSettingsPage() {
       </div>
 
       {/* System Metrics Overview */}
-      <div className="grid grid-cols-2 sm:grid-cols-4 gap-4">
+      <div className="grid grid-cols-2 md:grid-cols-4 gap-2 sm:gap-4">
         <Card className="bg-card shadow-sm border">
-          <CardContent className="p-4 flex items-center gap-3">
+          <CardContent className="p-3 flex flex-col sm:flex-row sm:items-center gap-2 lg:gap-3">
             <div className="p-2.5 rounded-xl bg-blue-500/10 text-blue-600">
               <Users className="h-5 w-5" />
             </div>
@@ -259,7 +259,7 @@ export default function AdminSettingsPage() {
         </Card>
 
         <Card className="bg-card shadow-sm border">
-          <CardContent className="p-4 flex items-center gap-3">
+          <CardContent className="p-3 flex flex-col sm:flex-row sm:items-center gap-2 lg:gap-3">
             <div className="p-2.5 rounded-xl bg-purple-500/10 text-purple-600">
               <Building2 className="h-5 w-5" />
             </div>
@@ -271,7 +271,7 @@ export default function AdminSettingsPage() {
         </Card>
 
         <Card className="bg-card shadow-sm border">
-          <CardContent className="p-4 flex items-center gap-3">
+          <CardContent className="p-3 flex flex-col sm:flex-row sm:items-center gap-2 lg:gap-3">
             <div className="p-2.5 rounded-xl bg-emerald-500/10 text-emerald-600">
               <Receipt className="h-5 w-5" />
             </div>
@@ -283,8 +283,8 @@ export default function AdminSettingsPage() {
         </Card>
 
         <Card className="bg-card shadow-sm border">
-          <CardContent className="p-4 flex items-center gap-3">
-            <div className="p-2.5 rounded-xl bg-amber-500/10 text-amber-600">
+          <CardContent className="p-3 flex flex-col sm:flex-row sm:items-center gap-2 lg:gap-3">
+            <div className="p-2.5 rounded-xl bg-pending/10 text-pending">
               <ArrowRightLeft className="h-5 w-5" />
             </div>
             <div>
@@ -297,15 +297,15 @@ export default function AdminSettingsPage() {
 
       {/* Main Admin Tabs */}
       <Tabs defaultValue="email" className="space-y-4">
-        <TabsList className="grid w-full grid-cols-3">
-          <TabsTrigger value="email" className="gap-1.5 text-xs sm:text-sm font-semibold">
-            <Mail className="h-4 w-4 text-blue-500" /> Cấu hình Email (Resend / SMTP)
+        <TabsList className="grid w-full grid-cols-3 group-data-horizontal/tabs:h-auto">
+          <TabsTrigger value="email" className="min-h-11 flex-col gap-1 px-1 text-xs whitespace-normal sm:flex-row lg:text-sm font-semibold">
+            <Mail className="h-4 w-4 text-blue-500" /> <span>Email</span>
           </TabsTrigger>
-          <TabsTrigger value="users" className="gap-1.5 text-xs sm:text-sm font-semibold">
-            <Users className="h-4 w-4 text-purple-500" /> Quản lý Người dùng
+          <TabsTrigger value="users" className="min-h-11 flex-col gap-1 px-1 text-xs whitespace-normal sm:flex-row lg:text-sm font-semibold">
+            <Users className="h-4 w-4 text-purple-500" /> <span>Người dùng</span>
           </TabsTrigger>
-          <TabsTrigger value="zalo" className="gap-1.5 text-xs sm:text-sm font-semibold">
-            <Bot className="h-4 w-4 text-emerald-500" /> Zalo Inspector
+          <TabsTrigger value="zalo" className="min-h-11 flex-col gap-1 px-1 text-xs whitespace-normal sm:flex-row lg:text-sm font-semibold">
+            <Bot className="h-4 w-4 text-emerald-500" /> <span>Zalo</span>
           </TabsTrigger>
         </TabsList>
 
@@ -326,7 +326,7 @@ export default function AdminSettingsPage() {
               <form onSubmit={handleSaveEmail} className="space-y-6">
                 {/* 1. Resend API Config (Ưu tiên) */}
                 <div className="p-4 rounded-xl border border-blue-500/20 bg-blue-500/5 dark:bg-blue-500/10 space-y-4">
-                  <div className="flex items-center justify-between">
+                  <div className="flex flex-wrap gap-2 items-center justify-between">
                     <div className="flex items-center gap-2 font-bold text-sm text-blue-700 dark:text-blue-300">
                       <Zap className="h-4 w-4" />
                       1. Cấu hình Resend API (Khuyên dùng - Nhanh & Tin cậy)
@@ -376,7 +376,7 @@ export default function AdminSettingsPage() {
 
                 {/* 2. SMTP Server Config (Dự phòng) */}
                 <div className="p-4 rounded-xl border border-muted-foreground/20 bg-muted/20 space-y-4">
-                  <div className="flex items-center justify-between">
+                  <div className="flex flex-wrap gap-2 items-center justify-between">
                     <div className="flex items-center gap-2 font-bold text-sm">
                       <Mail className="h-4 w-4" />
                       2. Cấu hình Máy chủ SMTP (Dự phòng fallback)
@@ -526,7 +526,7 @@ export default function AdminSettingsPage() {
                   return (
                     <div
                       key={u.id}
-                      className="p-3.5 rounded-xl border bg-card/60 flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-xs transition-all hover:bg-muted/30"
+                      className="p-3.5 rounded-xl border bg-card/60 flex flex-col md:flex-row md:items-center justify-between gap-3 text-xs transition-all hover:bg-muted/30"
                     >
                       {/* Avatar & User Details */}
                       <div className="flex items-center gap-3">
@@ -559,7 +559,7 @@ export default function AdminSettingsPage() {
                           <div className="flex items-center gap-2 text-muted-foreground text-[11px] flex-wrap">
                             <span>{u.email || "Chưa có email"}</span>
                             {u.email && (
-                              <span className={u.isEmailVerified ? "text-emerald-500" : "text-amber-500"}>
+                              <span className={u.isEmailVerified ? "text-emerald-500" : "text-pending"}>
                                 ({u.isEmailVerified ? "Đã xác thực" : "Chưa xác thực"})
                               </span>
                             )}
@@ -570,7 +570,7 @@ export default function AdminSettingsPage() {
                       </div>
 
                       {/* Admin Action Buttons */}
-                      <div className="flex items-center gap-1.5 shrink-0 self-end sm:self-center">
+                      <div className="flex flex-wrap items-center justify-end gap-1.5 self-end md:shrink-0 md:self-center">
                         {!isCurAdmin && (
                           <>
                             {/* Toggle Email Verified */}
@@ -586,7 +586,7 @@ export default function AdminSettingsPage() {
                               className="h-8 text-xs px-2 text-muted-foreground hover:text-foreground cursor-pointer"
                               title={u.isEmailVerified ? "Hủy xác thực Email" : "Đánh dấu đã xác thực Email"}
                             >
-                              {u.isEmailVerified ? <UserX className="h-3.5 w-3.5 text-amber-500" /> : <UserCheck className="h-3.5 w-3.5 text-emerald-500" />}
+                              {u.isEmailVerified ? <UserX className="h-3.5 w-3.5 text-pending" /> : <UserCheck className="h-3.5 w-3.5 text-emerald-500" />}
                             </Button>
 
                             {/* Reset Password Prompt */}

@@ -59,8 +59,8 @@ export function ExpenseDeleteButton({
       <Button
         type="button"
         variant="ghost"
-        size="sm"
-        className="h-7 px-2 text-xs text-rose-500 hover:text-rose-600 hover:bg-rose-500/10 gap-1"
+        size="xs"
+        className="gap-1 font-medium text-destructive hover:text-destructive hover:bg-destructive/10"
         title="Xoá hoá đơn"
         onClick={() => setOpen(true)}
       >

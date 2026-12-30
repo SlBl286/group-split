@@ -103,9 +103,9 @@ export default async function EditExpensePage({
   if (isLocked) {
     return (
       <div className="max-w-2xl mx-auto py-8">
-        <Card className="border-amber-500/40 bg-amber-500/5">
+        <Card className="border-pending/40 bg-pending/5">
           <CardHeader>
-            <CardTitle className="text-amber-600 dark:text-amber-400 flex items-center gap-2">
+            <CardTitle className="text-pending flex items-center gap-2">
               <Clock className="h-5 w-5" />
               Hoá đơn đã bị khoá chỉnh sửa
             </CardTitle>

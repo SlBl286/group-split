@@ -42,13 +42,13 @@ export default async function LandingPage() {
   }
 
   return (
-    <div className="min-h-screen bg-background flex flex-col selection:bg-primary/15">
+    <div className="min-h-dvh wrap-anywhere bg-background flex flex-col selection:bg-primary/15">
       {/* Navbar */}
       <header className="sticky top-0 z-50 w-full border-b border-border/60 bg-background/80 backdrop-blur-xl">
-        <div className="container flex h-16 max-w-6xl mx-auto items-center justify-between px-4 sm:px-6">
-          <BrandLogo size="md" href="/" />
+        <div className="container flex h-16 max-w-6xl mx-auto items-center justify-between px-3 sm:px-6">
+          <BrandLogo size="md" className="max-[380px]:[&>span]:sr-only" href="/" />
 
-          <div className="flex items-center gap-2 sm:gap-3">
+          <div className="flex items-center gap-1 sm:gap-3">
             <Link
               href="#mobile-app"
               className="hidden md:inline-flex items-center gap-1.5 text-xs font-semibold px-3 py-1.5 rounded-full bg-secondary text-secondary-foreground hover:bg-secondary/80 transition-colors"
@@ -79,11 +79,11 @@ export default async function LandingPage() {
                 </Link>
               </div>
             ) : (
-              <div className="flex items-center gap-2">
-                <Button variant="ghost" size="sm" asChild className="font-medium text-xs sm:text-sm">
+              <div className="flex items-center gap-1 sm:gap-2">
+                <Button variant="ghost" size="sm" asChild className="px-2 sm:px-3 font-medium text-xs sm:text-sm">
                   <Link href="/login">Đăng nhập</Link>
                 </Button>
-                <Button size="sm" asChild className="font-semibold text-xs sm:text-sm">
+                <Button size="sm" asChild className="px-2 sm:px-3 font-semibold text-xs sm:text-sm">
                   <Link href="/register">Đăng ký</Link>
                 </Button>
               </div>
@@ -95,7 +95,7 @@ export default async function LandingPage() {
       {/* Main Content */}
       <main className="flex-1 flex flex-col items-center">
         {/* Hero Section */}
-        <section className="w-full max-w-6xl mx-auto px-4 sm:px-6 pt-16 pb-16 md:pt-24 md:pb-24 text-center">
+        <section className="w-full max-w-6xl mx-auto px-4 sm:px-6 pt-10 pb-10 md:pt-24 md:pb-24 text-center">
           <div className="max-w-3xl mx-auto flex flex-col items-center animate-enter">
             <Link
               href="#mobile-app"
@@ -106,7 +106,7 @@ export default async function LandingPage() {
               <ChevronRight className="h-3.5 w-3.5 text-muted-foreground transition-transform group-hover:translate-x-0.5" />
             </Link>
 
-            <h1 className="text-4xl sm:text-5xl md:text-6xl font-bold tracking-tight text-foreground leading-[1.12] mb-6">
+            <h1 className="text-[clamp(1.875rem,8vw,2.25rem)] sm:text-5xl md:text-6xl font-bold tracking-tight text-foreground leading-[1.12] mb-6">
               Chia tiền nhóm minh bạch.{" "}
               <span className="text-primary">Không còn nỗi lo tính toán.</span>
             </h1>
@@ -140,21 +140,21 @@ export default async function LandingPage() {
           </div>
 
           {/* Clean Capabilities Strip */}
-          <div className="mt-16 rounded-[24px] border border-border/75 bg-card p-6 sm:p-8 shadow-[0_1px_2px_rgba(15,23,42,0.03),0_8px_24px_rgba(15,23,42,0.03)] dark:shadow-none grid grid-cols-2 md:grid-cols-4 gap-6 md:gap-8">
+          <div className="mt-10 sm:mt-16 rounded-[24px] border border-border/75 bg-card p-4 sm:p-8 shadow-[0_1px_2px_rgba(15,23,42,0.03),0_8px_24px_rgba(15,23,42,0.03)] dark:shadow-none grid grid-cols-2 md:grid-cols-4 gap-4 md:gap-8">
             <div className="text-center space-y-1">
-              <p className="text-2xl sm:text-3xl font-bold tracking-tight text-foreground tnum">100%</p>
+              <p className="text-xl sm:text-3xl font-bold tracking-tight text-foreground tnum">100%</p>
               <p className="text-xs text-muted-foreground font-medium">Minh bạch từng khoản chia</p>
             </div>
             <div className="text-center space-y-1">
-              <p className="text-2xl sm:text-3xl font-bold tracking-tight text-foreground tnum">0 đ</p>
+              <p className="text-xl sm:text-3xl font-bold tracking-tight text-foreground tnum">0 đ</p>
               <p className="text-xs text-muted-foreground font-medium">Miễn phí sử dụng</p>
             </div>
             <div className="text-center space-y-1">
-              <p className="text-2xl sm:text-3xl font-bold tracking-tight text-primary">VietQR</p>
+              <p className="text-xl sm:text-3xl font-bold tracking-tight text-primary">VietQR</p>
               <p className="text-xs text-muted-foreground font-medium">Chuyển khoản 1 chạm</p>
             </div>
             <div className="text-center space-y-1">
-              <p className="text-2xl sm:text-3xl font-bold tracking-tight text-foreground">Web &amp; App</p>
+              <p className="text-xl sm:text-3xl font-bold tracking-tight text-foreground">Web &amp; App</p>
               <p className="text-xs text-muted-foreground font-medium">Đồng bộ tức thì</p>
             </div>
           </div>
@@ -466,7 +466,7 @@ export default async function LandingPage() {
       {/* Footer */}
       <footer className="border-t border-border/60 py-12 text-muted-foreground bg-card/50">
         <div className="container max-w-6xl mx-auto px-4 sm:px-6 space-y-8">
-          <div className="grid grid-cols-1 md:grid-cols-4 gap-8">
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-8">
             <div className="md:col-span-2 space-y-3">
               <BrandLogo size="md" href="/" />
               <p className="text-xs max-w-sm leading-relaxed">

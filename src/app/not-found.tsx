@@ -11,7 +11,7 @@ export default function NotFound() {
   const router = useRouter();
 
   return (
-    <div className="relative min-h-screen bg-background flex flex-col items-center justify-center overflow-hidden">
+    <div className="relative min-h-dvh px-3 pt-20 pb-8 bg-background flex flex-col items-center justify-center overflow-hidden">
       {/* Background gradients */}
       <div className="absolute top-1/4 left-1/4 -translate-x-1/2 -translate-y-1/2 w-[350px] h-[350px] rounded-full bg-primary/10 blur-3xl pointer-events-none animate-pulse duration-[6000ms]" />
       <div className="absolute bottom-1/4 right-1/4 translate-x-1/2 translate-y-1/2 w-[350px] h-[350px] rounded-full bg-primary/10 blur-3xl pointer-events-none animate-pulse duration-[8000ms]" />
@@ -27,7 +27,7 @@ export default function NotFound() {
       </div>
 
       {/* Main card */}
-      <div className="z-10 flex flex-col items-center max-w-md w-full px-6 py-12 md:p-12 mx-4 text-center rounded-3xl border border-border/50 bg-card/65 backdrop-blur-xl shadow-2xl transition-all duration-300 hover:shadow-primary/5 hover:border-primary/20">
+      <div className="z-10 flex flex-col items-center max-w-md w-full px-4 py-8 md:p-12 mx-4 text-center rounded-3xl border border-border/50 bg-card/65 backdrop-blur-xl shadow-2xl transition-all duration-300 hover:shadow-primary/5 hover:border-primary/20">
         
         {/* Floating animated icon container */}
         <div className="relative w-24 h-24 rounded-2xl bg-primary/5 flex items-center justify-center mb-8 border border-primary/10 shadow-inner group">
@@ -36,7 +36,7 @@ export default function NotFound() {
         </div>
 
         {/* 404 Status */}
-        <h1 className="text-7xl md:text-8xl font-black tracking-tighter text-transparent bg-clip-text bg-gradient-to-b from-foreground via-foreground to-muted-foreground/60 mb-2 select-none">
+        <h1 className="text-7xl md:text-8xl font-black tracking-tighter text-foreground mb-2 select-none">
           404
         </h1>
 

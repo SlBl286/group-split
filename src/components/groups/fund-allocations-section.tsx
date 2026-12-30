@@ -244,17 +244,17 @@ export function FundAllocationsSection({
 
       {/* Summary statistics */}
       {batches.length > 0 && (
-        <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
           <Card className="border bg-card shadow-sm">
             <CardContent className="p-4 flex items-center gap-3">
-              <div className="h-10 w-10 rounded-xl bg-amber-500/10 text-amber-600 dark:text-amber-400 flex items-center justify-center shrink-0">
+              <div className="h-10 w-10 rounded-xl bg-pending/10 text-pending dark:text-pending flex items-center justify-center shrink-0">
                 <Wallet className="h-5 w-5" />
               </div>
               <div className="min-w-0">
                 <p className="text-xs text-muted-foreground font-medium truncate">
                   {selectedMemberId !== "all" ? `Tiền nhận (${selectedMemberName})` : "Tổng tiền đã cấp"}
                 </p>
-                <p className="text-lg font-bold text-amber-600 dark:text-amber-400 font-mono truncate">
+                <p className="text-lg font-bold text-pending dark:text-pending font-mono wrap-anywhere">
                   {formatVND(totalAllocatedAmount)}
                 </p>
               </div>
@@ -268,7 +268,7 @@ export function FundAllocationsSection({
               </div>
               <div className="min-w-0">
                 <p className="text-xs text-muted-foreground font-medium truncate">Số đợt cấp quỹ</p>
-                <p className="text-lg font-bold text-blue-600 dark:text-blue-400 font-mono truncate">
+                <p className="text-lg font-bold text-blue-600 dark:text-blue-400 font-mono wrap-anywhere">
                   {filteredBatches.length} <span className="text-xs font-normal text-muted-foreground">đợt</span>
                 </p>
               </div>
@@ -282,7 +282,7 @@ export function FundAllocationsSection({
               </div>
               <div className="min-w-0">
                 <p className="text-xs text-muted-foreground font-medium truncate">Lượt nhận tiền</p>
-                <p className="text-lg font-bold text-emerald-600 dark:text-emerald-400 font-mono truncate">
+                <p className="text-lg font-bold text-emerald-600 dark:text-emerald-400 font-mono wrap-anywhere">
                   {totalRecipientsCount} <span className="text-xs font-normal text-muted-foreground">lượt</span>
                 </p>
               </div>
@@ -294,7 +294,7 @@ export function FundAllocationsSection({
       {/* Filter bar */}
       {batches.length > 0 && (
         <Card className="border shadow-sm">
-          <CardContent className="p-3.5 sm:p-4 flex flex-col md:flex-row gap-3 items-stretch md:items-center justify-between">
+          <CardContent className="p-3.5 sm:p-4 flex flex-col lg:flex-row gap-3 items-stretch lg:items-center justify-between">
             <div className="text-left space-y-0.5">
               <h4 className="font-bold text-xs sm:text-sm flex items-center gap-1.5">
                 <Calendar className="h-4 w-4 text-primary" />
@@ -388,13 +388,13 @@ export function FundAllocationsSection({
             return (
               <Card
                 key={batch.id}
-                className="overflow-hidden border border-amber-500/20 bg-card hover:border-amber-500/40 transition-all shadow-sm"
+                className="overflow-hidden border border-pending/20 bg-card hover:border-pending/40 transition-all shadow-sm"
               >
                 <CardContent className="p-4 sm:p-5 space-y-3">
                   {/* Top info row */}
                   <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pb-3 border-b border-border/60">
                     <div className="flex flex-wrap items-center gap-2">
-                      <span className="text-base sm:text-lg font-black text-amber-600 dark:text-amber-400 font-mono tracking-tight">
+                      <span className="text-base sm:text-lg font-black text-pending dark:text-pending font-mono tracking-tight">
                         +{formatVND(batch.amount)}
                         <span className="text-xs font-semibold text-muted-foreground ml-1">/ người</span>
                       </span>
@@ -402,7 +402,7 @@ export function FundAllocationsSection({
                       {batch.note && (
                         <Badge
                           variant="secondary"
-                          className="bg-amber-500/10 text-amber-700 dark:text-amber-300 border-amber-500/20 text-xs font-medium max-w-[260px] truncate"
+                          className="bg-pending/10 text-pending dark:text-pending border-pending/20 text-xs font-medium max-w-full sm:max-w-[260px] truncate"
                         >
                           {batch.note}
                         </Badge>
@@ -411,7 +411,7 @@ export function FundAllocationsSection({
 
                     <div className="flex flex-col sm:flex-row sm:items-center gap-1 sm:gap-3 text-xs text-muted-foreground">
                       <span className="font-semibold text-foreground">
-                        Tổng đợt: <span className="text-amber-600 dark:text-amber-400 font-mono font-bold">{formatVND(batch.totalAmount)}</span>
+                        Tổng đợt: <span className="text-pending dark:text-pending font-mono font-bold">{formatVND(batch.totalAmount)}</span>
                       </span>
                       <span className="hidden sm:inline text-muted-foreground/40">•</span>
                       <span className="text-[11px] font-medium font-mono text-muted-foreground">
@@ -437,7 +437,7 @@ export function FundAllocationsSection({
                             className={cn(
                               "inline-flex items-center gap-1.5 py-1 px-2.5 rounded-lg border text-xs transition-colors",
                               isSelected
-                                ? "bg-amber-500/15 border-amber-500/40 text-amber-900 dark:text-amber-200 font-bold shadow-xs"
+                                ? "bg-pending/15 border-pending/40 text-pending dark:text-pending font-bold shadow-xs"
                                 : "bg-muted/40 hover:bg-muted border-border/60 text-foreground font-medium"
                             )}
                           >
@@ -460,7 +460,7 @@ export function FundAllocationsSection({
 
           {/* Pagination */}
           {totalPages > 1 && (
-            <div className="flex items-center justify-between pt-3 px-1 border-t">
+            <div className="flex flex-wrap gap-2 items-center justify-between pt-3 px-1 border-t">
               <span className="text-xs text-muted-foreground">
                 Trang {currentPage} / {totalPages} (Tổng {filteredBatches.length} đợt cấp)
               </span>
@@ -520,7 +520,7 @@ export function FundAllocationsSection({
         /* Empty total state */
         <Card className="border border-dashed shadow-sm">
           <CardContent className="py-14 text-center space-y-4">
-            <div className="h-16 w-16 rounded-2xl bg-amber-500/10 text-amber-600 dark:text-amber-400 flex items-center justify-center mx-auto">
+            <div className="h-16 w-16 rounded-2xl bg-pending/10 text-pending dark:text-pending flex items-center justify-center mx-auto">
               <Coins className="h-8 w-8" />
             </div>
             <div className="space-y-1.5 max-w-md mx-auto">
@@ -532,7 +532,7 @@ export function FundAllocationsSection({
             {isFundManager && (
               <Button
                 onClick={() => setIsFormOpen(true)}
-                className="gap-2 font-bold shadow-md rounded-xl bg-amber-600 hover:bg-amber-700 text-white cursor-pointer"
+                className="gap-2 font-bold shadow-md rounded-xl bg-primary hover:bg-primary/90 text-white cursor-pointer"
               >
                 <Plus className="h-4 w-4" />
                 <span>Cấp tiền quỹ ngay</span>

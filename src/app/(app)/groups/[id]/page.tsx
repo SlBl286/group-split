@@ -3,7 +3,8 @@ export const dynamic = "force-dynamic";
 import { auth } from "@/auth";
 import { prisma } from "@/lib/prisma";
 import { notFound, redirect } from "next/navigation";
-import { formatVND, formatDate, getInitials, generateInviteUrl } from "@/lib/utils/format";
+import { formatVND, getInitials, generateInviteUrl } from "@/lib/utils/format";
+import { GroupAvatar } from "@/components/groups/group-avatar";
 import { calculateDebts } from "@/lib/debt-calculator";
 import { GroupRealtimeListener } from "@/components/groups/group-realtime-listener";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
@@ -32,6 +33,7 @@ import { ExpensesList } from "@/components/groups/expenses-list";
 import { GroupBalanceSummary } from "@/components/groups/group-balance-summary";
 import { FundManagerSettings } from "@/components/groups/fund-manager-settings";
 import { FundAllocationTrigger } from "@/components/groups/fund-allocation-trigger";
+import { AddExpenseDialog } from "@/components/expenses/add-expense-dialog";
 import { FundAllocationsSection } from "@/components/groups/fund-allocations-section";
 import { GroupFundSection } from "@/components/groups/group-fund-section";
 import { GroupReportSection } from "@/components/groups/group-report-section";
@@ -40,6 +42,8 @@ import { GroupSettingsForm } from "@/components/groups/group-settings-form";
 import { LeaveGroupCard } from "@/components/groups/leave-group-card";
 import { RemoveMemberButton } from "@/components/groups/remove-member-button";
 import { DeleteGroupCard } from "@/components/groups/delete-group-card";
+
+const groupTabClass = "h-auto min-h-12 flex-[1_0_23%] flex-col gap-1 rounded-[10px] px-0.5 py-1.5 text-[11px] leading-tight whitespace-normal sm:text-xs md:flex-1 lg:min-h-10 lg:flex-row lg:gap-1.5 lg:text-sm";
 
 async function getGroupDetail(id: string) {
   try {
@@ -157,43 +161,26 @@ export default async function GroupDetailPage({
   const inviteUrl = generateInviteUrl(group.inviteCode);
 
   const activeMembersCount = group.members.filter((m) => !m.isLeft).length;
-  const totalApprovedSpend = approvedExpenses.reduce((sum, e) => sum + e.amount, 0);
 
   return (
-    <div className="space-y-6 max-w-5xl mx-auto">
+    <div className="mx-auto min-w-0 max-w-5xl space-y-4 sm:space-y-6">
       <GroupRealtimeListener groupId={id} />
       {/* Header */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-        <div className="flex items-center gap-3.5 min-w-0">
-          <Avatar className="h-13 w-13 rounded-2xl border border-border/80 shrink-0">
-            <AvatarImage src={group.avatar || undefined} alt={group.name} className="object-cover rounded-2xl" />
-            <AvatarFallback className="bg-primary/10 text-primary font-bold text-lg rounded-2xl">
-              {getInitials(group.name)}
-            </AvatarFallback>
-          </Avatar>
-          <div className="min-w-0 space-y-0.5">
-            <h1 className="text-2xl sm:text-[1.75rem] font-bold tracking-tight truncate">
-              {group.name}
-            </h1>
-            <div className="flex items-center gap-2 text-xs text-muted-foreground flex-wrap">
-              {group.description && (
-                <>
-                  <span className="truncate max-w-xs">{group.description}</span>
-                  <span>·</span>
-                </>
-              )}
-              <span className="tnum">{activeMembersCount} thành viên</span>
-              <span>·</span>
-              <span className="tnum">Tổng chi {formatVND(totalApprovedSpend)}</span>
-            </div>
-          </div>
+      <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
+        <div className="flex min-w-0 items-center gap-3">
+          <GroupAvatar src={group.avatar} editableGroupId={isOwner ? id : undefined} />
+          <h1 className="min-w-0 text-xl font-bold leading-tight tracking-tight sm:text-2xl">
+            {group.name}
+          </h1>
         </div>
-        <div className="flex items-center gap-2 shrink-0">
+        <div className="flex items-center gap-2 max-md:[&>button]:flex-1 max-md:[&>button]:px-2 md:shrink-0">
           <FundAllocationTrigger
             groupId={id}
             isFundManager={isFundManager}
+            currentUserId={userId}
             members={group.members.filter((m) => !m.isLeft).map((m) => ({
               userId: m.userId,
+              excludeFromFund: m.excludeFromFund,
               user: {
                 id: m.user.id,
                 displayName: m.user.displayName,
@@ -201,14 +188,29 @@ export default async function GroupDetailPage({
               },
             }))}
           />
-          <Button asChild size="lg" className="gap-1.5 shrink-0 font-semibold">
-            <Link href={`/groups/${id}/expenses/new`}>
-              <Plus className="h-4 w-4" />
-              Tạo hóa đơn
-            </Link>
-          </Button>
+          <AddExpenseDialog
+            groupId={id}
+            currentUserId={userId}
+            members={group.members.filter((m) => !m.isLeft).map((m) => ({
+              userId: m.userId,
+              displayName: m.user.displayName,
+              avatar: m.user.avatar,
+            }))}
+          />
         </div>
       </div>
+
+      {/* FAB "Thêm hóa đơn" — mở popup form (thay cho điều hướng sang trang riêng) */}
+      <AddExpenseDialog
+        variant="fab"
+        groupId={id}
+        currentUserId={userId}
+        members={group.members.filter((m) => !m.isLeft).map((m) => ({
+          userId: m.userId,
+          displayName: m.user.displayName,
+          avatar: m.user.avatar,
+        }))}
+      />
 
       {/* Group Balance Summary (Lũy kế & Quỹ nhóm) */}
       <GroupBalanceSummary
@@ -225,39 +227,41 @@ export default async function GroupDetailPage({
       />
 
       {/* Main Content Tabs */}
-      <Tabs defaultValue="expenses" className="space-y-5">
-        <div className="overflow-x-auto -mx-4 px-4 sm:mx-0 sm:px-0 scrollbar-none">
-          <TabsList className="inline-flex w-max sm:w-auto h-10 p-1 gap-0.5">
-            <TabsTrigger value="expenses" className="gap-1.5 px-3.5 text-xs sm:text-sm rounded-[10px]">
+      <Tabs defaultValue="expenses" className="gap-4 sm:gap-5">
+        <div>
+          <TabsList className="flex w-full flex-wrap gap-1 p-1 group-data-horizontal/tabs:h-auto md:flex-nowrap">
+            <TabsTrigger value="expenses" className={groupTabClass}>
               <Receipt className="h-4 w-4" />
-              Hóa đơn
-              {pendingExpenses.length > 0 && (
-                <Badge variant="destructive" className="ml-0.5 px-1.5 py-0 text-[10px] tnum">
-                  {pendingExpenses.length}
-                </Badge>
-              )}
+              <span className="inline-flex items-center gap-0.5">
+                Hóa đơn
+                {pendingExpenses.length > 0 && (
+                  <Badge variant="destructive" className="absolute top-0 right-0 lg:static lg:ml-0.5 px-1 py-0 text-[10px] tnum">
+                    {pendingExpenses.length}
+                  </Badge>
+                )}
+              </span>
             </TabsTrigger>
-            <TabsTrigger value="settle" className="gap-1.5 px-3.5 text-xs sm:text-sm rounded-[10px]">
+            <TabsTrigger value="settle" className={groupTabClass}>
               <CheckCircle2 className="h-4 w-4" />
               Trả nợ
             </TabsTrigger>
-            <TabsTrigger value="group-fund" className="gap-1.5 px-3.5 text-xs sm:text-sm rounded-[10px]">
+            <TabsTrigger value="group-fund" className={groupTabClass}>
               <Wallet className="h-4 w-4" />
               Quỹ nhóm
             </TabsTrigger>
-            <TabsTrigger value="funds" className="gap-1.5 px-3.5 text-xs sm:text-sm rounded-[10px]">
+            <TabsTrigger value="funds" className={groupTabClass}>
               <Coins className="h-4 w-4" />
               Cấp quỹ
             </TabsTrigger>
-            <TabsTrigger value="report" className="gap-1.5 px-3.5 text-xs sm:text-sm rounded-[10px]">
+            <TabsTrigger value="report" className={groupTabClass}>
               <BarChart3 className="h-4 w-4" />
               Báo cáo
             </TabsTrigger>
-            <TabsTrigger value="members" className="gap-1.5 px-3.5 text-xs sm:text-sm rounded-[10px]">
+            <TabsTrigger value="members" className={groupTabClass}>
               <Users className="h-4 w-4" />
               Thành viên
             </TabsTrigger>
-            <TabsTrigger value="settings" className="gap-1.5 px-3.5 text-xs sm:text-sm rounded-[10px]">
+            <TabsTrigger value="settings" className={groupTabClass}>
               <Settings className="h-4 w-4" />
               Cài đặt
             </TabsTrigger>
@@ -273,6 +277,9 @@ export default async function GroupDetailPage({
             currentUserId={userId}
             currentUserName={session!.user.name || ""}
             isOwner={isOwner}
+            members={group.members
+              .filter((m) => !m.isLeft)
+              .map((m) => ({ userId: m.userId, displayName: m.user.displayName }))}
           />
         </TabsContent>
 
@@ -359,7 +366,7 @@ export default async function GroupDetailPage({
                 return (
                   <div
                     key={member.id}
-                    className="flex items-center justify-between gap-3 px-5 py-3.5 hover:bg-muted/40 transition-colors"
+                    className="flex flex-col gap-2 px-3 sm:flex-row sm:items-center sm:justify-between sm:gap-3 sm:px-5 py-3.5 hover:bg-muted/40 transition-colors"
                   >
                     <div className="flex items-center gap-3 min-w-0">
                       <Avatar className="h-10 w-10 border border-border/70 shrink-0">
@@ -370,7 +377,7 @@ export default async function GroupDetailPage({
                       </Avatar>
                       <div className="min-w-0">
                         <div className="flex items-center gap-1.5 flex-wrap">
-                          <p className="font-semibold text-sm truncate">{member.user.displayName}</p>
+                          <p className="font-semibold text-sm wrap-anywhere">{member.user.displayName}</p>
                           {isMemberOwner && (
                             <Badge variant="secondary" className="gap-1 text-[10px] font-medium shrink-0">
                               <Crown className="h-3 w-3 text-pending" /> Trưởng nhóm
@@ -388,8 +395,8 @@ export default async function GroupDetailPage({
                       </div>
                     </div>
 
-                    <div className="flex items-center gap-2 shrink-0">
-                      <div className="text-right mr-1">
+                    <div className="flex items-center gap-2 pl-13 sm:pl-0 sm:shrink-0">
+                      <div className="mr-auto sm:mr-1 sm:text-right">
                         <p
                           className={`text-sm font-semibold tnum ${
                             isPos
@@ -447,17 +454,9 @@ export default async function GroupDetailPage({
 
           {/* Cài đặt Nhóm */}
           {isOwner && (
-            <Card>
-              <CardHeader className="pb-3">
-                <CardTitle className="text-base font-bold flex items-center gap-2">
-                  <Settings className="h-4 w-4" />
-                  Thông tin & Cài đặt Nhóm
-                </CardTitle>
-              </CardHeader>
-              <CardContent>
-                <GroupSettingsForm group={group as any} />
-              </CardContent>
-            </Card>
+            <GroupSettingsForm
+              group={{ id, name: group.name, description: group.description, avatar: group.avatar }}
+            />
           )}
 
           {/* Thẻ Giải tán / Xoá nhóm (cho Trưởng nhóm) hoặc Rời nhóm (cho thành viên) */}

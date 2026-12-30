@@ -31,7 +31,7 @@ export default function PrivacyPolicyPage() {
   const effectiveDate = "01/01/2026";
 
   return (
-    <div className="min-h-screen bg-background flex flex-col selection:bg-primary/20">
+    <div className="min-h-dvh wrap-anywhere bg-background flex flex-col selection:bg-primary/20">
       {/* Header */}
       <header className="sticky top-0 z-50 w-full border-b bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/60">
         <div className="container flex h-16 max-w-5xl mx-auto items-center justify-between px-4">
@@ -50,7 +50,7 @@ export default function PrivacyPolicyPage() {
       </header>
 
       {/* Main Content */}
-      <main className="flex-1 py-12 px-4">
+      <main className="flex-1 py-7 sm:py-12 px-4">
         <div className="max-w-4xl mx-auto space-y-10">
           {/* Header Banner */}
           <div className="space-y-4 border-b pb-8">
@@ -114,7 +114,7 @@ export default function PrivacyPolicyPage() {
           {/* Section 1 */}
           <section id="section-1" className="space-y-4">
             <div className="flex items-center gap-2.5">
-              <div className="w-8 h-8 rounded-lg bg-primary/10 flex items-center justify-center text-primary font-bold text-sm">1</div>
+              <div className="w-8 h-8 shrink-0 rounded-lg bg-primary/10 flex items-center justify-center text-primary font-bold text-sm">1</div>
               <h2 className="text-xl sm:text-2xl font-bold tracking-tight">Thông tin và dữ liệu chúng tôi thu thập (Data We Collect)</h2>
             </div>
             <div className="space-y-3 text-sm leading-relaxed text-muted-foreground pl-2 sm:pl-10">
@@ -148,7 +148,7 @@ export default function PrivacyPolicyPage() {
                     <li>Số tài khoản ngân hàng.</li>
                     <li>Tên chủ tài khoản thụ hưởng.</li>
                   </ul>
-                  <div className="mt-2 text-xs bg-amber-500/10 text-amber-800 dark:text-amber-300 p-2.5 rounded border border-amber-500/20">
+                  <div className="mt-2 text-xs bg-pending/10 text-pending dark:text-pending p-2.5 rounded border border-pending/20">
                     <strong>Lưu ý quan trọng:</strong> GroupSplit <strong>không phải là tổ chức trung gian thanh toán</strong> và <strong>không thu thập</strong> thông tin số thẻ tín dụng/ghi nợ, ngày hết hạn, mã bảo mật CVV/CVC, mã OTP xác thực hoặc mật khẩu đăng nhập Internet Banking của bạn. Tiền được chuyển trực tiếp giữa tài khoản ngân hàng của các cá nhân.
                   </div>
                 </div>
@@ -172,7 +172,7 @@ export default function PrivacyPolicyPage() {
           {/* Section 2 */}
           <section id="section-2" className="space-y-4">
             <div className="flex items-center gap-2.5">
-              <div className="w-8 h-8 rounded-lg bg-primary/10 flex items-center justify-center text-primary font-bold text-sm">2</div>
+              <div className="w-8 h-8 shrink-0 rounded-lg bg-primary/10 flex items-center justify-center text-primary font-bold text-sm">2</div>
               <h2 className="text-xl sm:text-2xl font-bold tracking-tight">Mục đích sử dụng dữ liệu (How We Use Information)</h2>
             </div>
             <div className="space-y-2 text-sm leading-relaxed text-muted-foreground pl-2 sm:pl-10">
@@ -190,7 +190,7 @@ export default function PrivacyPolicyPage() {
           {/* Section 3 */}
           <section id="section-3" className="space-y-4">
             <div className="flex items-center gap-2.5">
-              <div className="w-8 h-8 rounded-lg bg-primary/10 flex items-center justify-center text-primary font-bold text-sm">3</div>
+              <div className="w-8 h-8 shrink-0 rounded-lg bg-primary/10 flex items-center justify-center text-primary font-bold text-sm">3</div>
               <h2 className="text-xl sm:text-2xl font-bold tracking-tight">Dữ liệu thiết bị &amp; Quyền ứng dụng di động (Mobile Device &amp; Permissions)</h2>
             </div>
             <div className="space-y-3 text-sm leading-relaxed text-muted-foreground pl-2 sm:pl-10">
@@ -253,7 +253,7 @@ export default function PrivacyPolicyPage() {
           {/* Section 4 */}
           <section id="section-4" className="space-y-4">
             <div className="flex items-center gap-2.5">
-              <div className="w-8 h-8 rounded-lg bg-primary/10 flex items-center justify-center text-primary font-bold text-sm">4</div>
+              <div className="w-8 h-8 shrink-0 rounded-lg bg-primary/10 flex items-center justify-center text-primary font-bold text-sm">4</div>
               <h2 className="text-xl sm:text-2xl font-bold tracking-tight">Chia sẻ dữ liệu với bên thứ ba (Third-Party Services)</h2>
             </div>
             <div className="space-y-3 text-sm leading-relaxed text-muted-foreground pl-2 sm:pl-10">
@@ -287,7 +287,7 @@ export default function PrivacyPolicyPage() {
           {/* Section 5 */}
           <section id="section-5" className="space-y-4">
             <div className="flex items-center gap-2.5">
-              <div className="w-8 h-8 rounded-lg bg-primary/10 flex items-center justify-center text-primary font-bold text-sm">5</div>
+              <div className="w-8 h-8 shrink-0 rounded-lg bg-primary/10 flex items-center justify-center text-primary font-bold text-sm">5</div>
               <h2 className="text-xl sm:text-2xl font-bold tracking-tight">Lưu trữ và Bảo mật dữ liệu (Storage &amp; Data Security)</h2>
             </div>
             <div className="space-y-2 text-sm leading-relaxed text-muted-foreground pl-2 sm:pl-10">
@@ -304,7 +304,7 @@ export default function PrivacyPolicyPage() {
           {/* Section 6 - Crucial for Google Play Compliance */}
           <section id="section-6" className="space-y-4">
             <div className="flex items-center gap-2.5">
-              <div className="w-8 h-8 rounded-lg bg-primary/10 flex items-center justify-center text-primary font-bold text-sm">6</div>
+              <div className="w-8 h-8 shrink-0 rounded-lg bg-primary/10 flex items-center justify-center text-primary font-bold text-sm">6</div>
               <h2 className="text-xl sm:text-2xl font-bold tracking-tight">Quyền của bạn &amp; Hướng dẫn xóa dữ liệu (User Rights &amp; Data Deletion)</h2>
             </div>
             <div className="space-y-3 text-sm leading-relaxed text-muted-foreground pl-2 sm:pl-10">
@@ -363,7 +363,7 @@ export default function PrivacyPolicyPage() {
           {/* Section 7 */}
           <section id="section-7" className="space-y-4">
             <div className="flex items-center gap-2.5">
-              <div className="w-8 h-8 rounded-lg bg-primary/10 flex items-center justify-center text-primary font-bold text-sm">7</div>
+              <div className="w-8 h-8 shrink-0 rounded-lg bg-primary/10 flex items-center justify-center text-primary font-bold text-sm">7</div>
               <h2 className="text-xl sm:text-2xl font-bold tracking-tight">Quyền riêng tư của trẻ em (Children&apos;s Privacy)</h2>
             </div>
             <div className="space-y-2 text-sm leading-relaxed text-muted-foreground pl-2 sm:pl-10">
@@ -379,7 +379,7 @@ export default function PrivacyPolicyPage() {
           {/* Section 8 */}
           <section id="section-8" className="space-y-4">
             <div className="flex items-center gap-2.5">
-              <div className="w-8 h-8 rounded-lg bg-primary/10 flex items-center justify-center text-primary font-bold text-sm">8</div>
+              <div className="w-8 h-8 shrink-0 rounded-lg bg-primary/10 flex items-center justify-center text-primary font-bold text-sm">8</div>
               <h2 className="text-xl sm:text-2xl font-bold tracking-tight">Thay đổi chính sách &amp; Thông tin liên hệ (Contact Information)</h2>
             </div>
             <div className="space-y-3 text-sm leading-relaxed text-muted-foreground pl-2 sm:pl-10">

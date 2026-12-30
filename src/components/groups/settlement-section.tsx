@@ -207,7 +207,7 @@ export function SettlementSection({
     <div className="space-y-5">
       {/* Filter Bar */}
       <Card className="p-0">
-        <CardContent className="p-4 flex flex-col md:flex-row gap-3 items-start md:items-center justify-between">
+        <CardContent className="p-4 flex flex-col lg:flex-row gap-3 items-start lg:items-center justify-between">
           <div className="space-y-0.5">
             <h4 className="font-semibold text-sm flex items-center gap-1.5 text-foreground">
               <Calendar className="h-4 w-4 text-muted-foreground" />
@@ -217,7 +217,7 @@ export function SettlementSection({
               Theo thành viên hoặc khoảng thời gian
             </p>
           </div>
-          <div className="flex flex-col sm:flex-row gap-2.5 w-full md:w-auto items-stretch sm:items-center">
+          <div className="flex flex-col sm:flex-row gap-2.5 w-full lg:w-auto items-stretch sm:items-center">
             <div className="w-full sm:w-[185px] shrink-0">
               <Popover>
                 <PopoverTrigger
@@ -382,7 +382,7 @@ export function SettlementSection({
                       </div>
                     </div>
 
-                    <div className="flex items-center gap-2.5 self-end sm:self-center shrink-0">
+                    <div className="flex flex-wrap justify-end items-center gap-2.5 self-end sm:self-center shrink-0">
                       <span className="text-sm font-bold text-foreground tnum">
                         {formatVND(debt.amount)}
                       </span>
@@ -399,7 +399,7 @@ export function SettlementSection({
                       {hasPending && (
                         <Badge
                           variant="secondary"
-                          className="gap-1 font-semibold text-xs bg-pending/15 text-amber-700 dark:text-amber-300 border-none h-8 px-2.5"
+                          className="gap-1 font-semibold text-xs bg-pending/15 text-pending dark:text-pending border-none h-8 px-2.5"
                         >
                           <Clock className="h-3.5 w-3.5" />
                           Chờ duyệt
@@ -441,7 +441,7 @@ export function SettlementSection({
                           className={`mt-0.5 w-8 h-8 rounded-xl flex items-center justify-center shrink-0 ${
                             s.isConfirmed
                               ? "bg-positive/12 text-positive"
-                              : "bg-pending/15 text-amber-600 dark:text-amber-400"
+                              : "bg-pending/15 text-pending dark:text-pending"
                           }`}
                         >
                           {s.isConfirmed ? (
@@ -490,7 +490,7 @@ export function SettlementSection({
                         </div>
                       </div>
 
-                      <div className="flex items-center gap-2.5 self-end sm:self-center shrink-0">
+                      <div className="flex flex-wrap justify-end items-center gap-2.5 self-end sm:self-center shrink-0">
                         <span className="text-sm font-bold text-foreground tnum">
                           {formatVND(s.amount)}
                         </span>
@@ -537,7 +537,7 @@ export function SettlementSection({
           ))}
 
           {totalPages > 1 && (
-            <div className="flex items-center justify-between pt-2 px-1">
+            <div className="flex flex-wrap gap-2 items-center justify-between pt-2 px-1">
               <span className="text-xs text-muted-foreground tnum">
                 Trang {currentPage} / {totalPages}
               </span>

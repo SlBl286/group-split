@@ -24,7 +24,7 @@ const COLORS = [
   "#06b6d4",
   "#ec4899",
   "#14b8a6",
-  "#f97316",
+  "#9c5a34",
   "#64748b",
 ];
 
@@ -40,7 +40,7 @@ export function SpendingDonutChart({ data }: SpendingDonutChartProps) {
   const total = data.reduce((sum, item) => sum + item.amount, 0);
 
   return (
-    <div className="flex flex-col sm:flex-row items-center gap-6">
+    <div className="flex flex-wrap items-center justify-center gap-4">
       {/* Donut chart */}
       <div className="h-44 w-44 shrink-0 relative">
         <ResponsiveContainer width="100%" height="100%">
@@ -83,11 +83,11 @@ export function SpendingDonutChart({ data }: SpendingDonutChartProps) {
       </div>
 
       {/* Legend */}
-      <div className="flex-1 w-full max-h-[185px] overflow-y-auto pr-1 space-y-2.5">
+      <div className="min-w-0 flex-[1_1_15rem] max-h-[185px] overflow-y-auto pr-1 space-y-2.5">
         {data.map((item, index) => {
           const color = COLORS[index % COLORS.length];
           return (
-            <div key={item.id} className="flex items-center justify-between text-xs gap-3">
+            <div key={item.id} className="flex flex-wrap items-center justify-between gap-x-2 gap-y-1 text-xs">
               <div className="flex items-center gap-2 min-w-0">
                 <span
                   className="w-2.5 h-2.5 rounded-full shrink-0"

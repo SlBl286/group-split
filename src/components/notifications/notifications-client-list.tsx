@@ -159,7 +159,7 @@ export function NotificationsClientList({
       case "SETTLEMENT_REJECTED":
         return <XCircle className="h-5 w-5 text-rose-500 shrink-0" />;
       case "EXPENSE_PENDING":
-        return <Receipt className="h-5 w-5 text-amber-500 shrink-0" />;
+        return <Receipt className="h-5 w-5 text-pending shrink-0" />;
       case "SETTLEMENT_PENDING":
         return <ArrowRight className="h-5 w-5 text-purple-500 shrink-0" />;
       default:
@@ -171,7 +171,7 @@ export function NotificationsClientList({
     <div className="space-y-4 animate-enter">
       {/* Controls */}
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <div className="inline-flex items-center gap-0.5 p-1 rounded-xl bg-muted/90 border border-border/60">
+        <div className="inline-flex flex-wrap items-center gap-0.5 p-1 rounded-xl bg-muted/90 border border-border/60">
           <button
             type="button"
             onClick={() => setFilter("ALL")}
@@ -238,7 +238,7 @@ export function NotificationsClientList({
                       {getNotificationIcon(n.type)}
                     </div>
                     <div className="flex-1 min-w-0">
-                      <div className="flex items-center justify-between gap-2 mb-1">
+                      <div className="flex flex-wrap items-center justify-between gap-x-2 gap-y-1 mb-1">
                         <div className="flex items-center gap-2">
                           <p className="font-semibold text-sm group-hover:text-primary transition-colors">
                             {n.title}
@@ -261,7 +261,7 @@ export function NotificationsClientList({
 
                   {/* Direct Action buttons or Status badge for Invitations & Join Requests */}
                   {n.type === "GROUP_INVITE" && n.entityId && (
-                    <div className="flex items-center gap-2 pl-12">
+                    <div className="flex flex-wrap items-center gap-2 sm:pl-12">
                       {n.entityStatus === "PENDING" || !n.entityStatus ? (
                         <>
                           <Button
@@ -296,7 +296,7 @@ export function NotificationsClientList({
                   )}
 
                   {n.type === "JOIN_REQUEST" && n.entityId && (
-                    <div className="flex items-center gap-2 pl-12">
+                    <div className="flex flex-wrap items-center gap-2 sm:pl-12">
                       {n.entityStatus === "PENDING" || !n.entityStatus ? (
                         <>
                           <Button

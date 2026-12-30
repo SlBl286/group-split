@@ -15,8 +15,8 @@ export default async function LoginPage() {
   if (session) redirect("/dashboard");
 
   return (
-    <div className="min-h-screen flex flex-col items-center justify-center bg-background p-4 relative">
-      <div className="absolute top-4 right-4">
+    <div className="min-h-dvh flex flex-col items-center justify-center bg-background px-3 py-12 sm:px-4 relative">
+      <div className="absolute top-2 right-2 sm:top-4 sm:right-4">
         <ThemeToggle />
       </div>
 

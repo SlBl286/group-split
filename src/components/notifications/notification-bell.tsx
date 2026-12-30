@@ -165,7 +165,7 @@ export function NotificationBell() {
       case "EXPENSE_APPROVED":
         return <Receipt className="h-4 w-4 text-emerald-500 shrink-0" />;
       case "EXPENSE_PENDING":
-        return <Receipt className="h-4 w-4 text-amber-500 shrink-0" />;
+        return <Receipt className="h-4 w-4 text-pending shrink-0" />;
       case "EXPENSE_REJECTED":
         return <XCircle className="h-4 w-4 text-rose-500 shrink-0" />;
       case "GROUP_INVITE":
@@ -193,7 +193,7 @@ export function NotificationBell() {
       </PopoverTrigger>
       <PopoverContent className="w-80 sm:w-96 max-w-[calc(100vw-2rem)] p-0 shadow-xl border rounded-xl" align="end">
         {/* Header */}
-        <div className="flex items-center justify-between px-4 py-3 border-b bg-muted/30">
+        <div className="flex flex-wrap gap-1 items-center justify-between px-4 py-3 border-b bg-muted/30">
           <div className="flex items-center gap-2">
             <h4 className="font-semibold text-sm">Thông báo</h4>
             {unreadCount > 0 && (
@@ -240,7 +240,7 @@ export function NotificationBell() {
                   >
                     <div className="mt-0.5">{getNotificationIcon(n.type)}</div>
                     <div className="flex-1 min-w-0">
-                      <div className="flex items-center justify-between gap-1 mb-0.5">
+                      <div className="flex flex-wrap items-center justify-between gap-1 mb-0.5">
                         <p className="font-semibold text-foreground group-hover:text-primary transition-colors truncate">
                           {n.title}
                         </p>
@@ -254,7 +254,7 @@ export function NotificationBell() {
 
                   {/* Direct Action buttons or Status badge for Invitations & Join Requests */}
                   {n.type === "GROUP_INVITE" && n.entityId && (
-                    <div className="flex items-center gap-2 pl-6 pt-1">
+                    <div className="flex flex-wrap items-center gap-2 sm:pl-6 pt-1">
                       {n.entityStatus === "PENDING" || !n.entityStatus ? (
                         <>
                           <Button
@@ -289,7 +289,7 @@ export function NotificationBell() {
                   )}
 
                   {n.type === "JOIN_REQUEST" && n.entityId && (
-                    <div className="flex items-center gap-2 pl-6 pt-1">
+                    <div className="flex flex-wrap items-center gap-2 sm:pl-6 pt-1">
                       {n.entityStatus === "PENDING" || !n.entityStatus ? (
                         <>
                           <Button

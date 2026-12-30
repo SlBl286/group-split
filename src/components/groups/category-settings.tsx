@@ -19,6 +19,11 @@ import {
   FolderOpen,
   Loader2,
 } from "lucide-react";
+import {
+  CategoryIcon,
+  CATEGORY_LUCIDE_KEYS,
+  CATEGORY_LUCIDE_ICONS,
+} from "@/lib/category-icon";
 
 interface Category {
   id: string;
@@ -238,40 +243,73 @@ export function CategorySettings({ groupId }: CategorySettingsProps) {
           </button>
 
           {/* Icon */}
-          <span className="text-lg shrink-0 w-6 text-center select-none">{node.icon}</span>
+          <span className="shrink-0 w-6 flex items-center justify-center select-none text-muted-foreground">
+            <CategoryIcon icon={isEditing ? editIcon : node.icon} size={20} />
+          </span>
 
           {/* Node detail / Edit mode */}
           {isEditing ? (
-            <div className="flex-1 flex flex-col sm:flex-row gap-2 items-stretch sm:items-center">
-              <Input
-                value={editName}
-                onChange={(e) => setEditName(e.target.value)}
-                className="h-8 text-xs font-semibold flex-1"
-                placeholder="Tên danh mục"
-              />
-              <div className="flex items-center gap-1.5 shrink-0">
+            <div className="flex-1 space-y-2">
+              <div className="flex flex-col sm:flex-row gap-2 items-stretch sm:items-center">
                 <Input
-                  value={editIcon}
-                  onChange={(e) => setEditIcon(e.target.value)}
-                  className="h-8 w-12 text-center text-xs font-mono"
-                  maxLength={2}
+                  value={editName}
+                  onChange={(e) => setEditName(e.target.value)}
+                  className="h-8 text-xs font-semibold flex-1"
+                  placeholder="Tên danh mục"
                 />
-                <Button
-                  size="sm"
-                  onClick={() => handleSaveEdit(node.id)}
-                  disabled={actionLoading === node.id}
-                  className="h-8 px-2 text-xs font-semibold gap-1 bg-primary text-primary-foreground"
-                >
-                  {actionLoading === node.id ? (
-                    <Loader2 className="h-3 w-3 animate-spin" />
-                  ) : (
-                    <Save className="h-3 w-3" />
-                  )}
-                  Lưu
-                </Button>
-                <Button size="sm" variant="outline" onClick={cancelEdit} className="h-8 px-2 text-xs">
-                  <X className="h-3 w-3" />
-                </Button>
+                <div className="flex items-center gap-1.5 shrink-0">
+                  <Button
+                    size="sm"
+                    onClick={() => handleSaveEdit(node.id)}
+                    disabled={actionLoading === node.id}
+                    className="h-8 px-2 text-xs font-semibold gap-1 bg-primary text-primary-foreground"
+                  >
+                    {actionLoading === node.id ? (
+                      <Loader2 className="h-3 w-3 animate-spin" />
+                    ) : (
+                      <Save className="h-3 w-3" />
+                    )}
+                    Lưu
+                  </Button>
+                  <Button size="sm" variant="outline" onClick={cancelEdit} className="h-8 px-2 text-xs">
+                    <X className="h-3 w-3" />
+                  </Button>
+                </div>
+              </div>
+              {/* Chọn icon */}
+              <div className="flex items-center gap-1 flex-wrap">
+                {SUGGESTED_EMOJIS.map((emoji) => (
+                  <button
+                    key={emoji}
+                    type="button"
+                    onClick={() => setEditIcon(emoji)}
+                    className={`w-6 h-6 rounded flex items-center justify-center text-sm hover:bg-accent border transition-all ${
+                      editIcon === emoji ? "border-primary bg-primary/10" : "border-transparent"
+                    }`}
+                  >
+                    {emoji}
+                  </button>
+                ))}
+              </div>
+              <div className="flex items-center gap-1 flex-wrap border-t border-border/40 pt-2">
+                {CATEGORY_LUCIDE_KEYS.map((key) => {
+                  const Ico = CATEGORY_LUCIDE_ICONS[key];
+                  const val = `lucide:${key}`;
+                  return (
+                    <button
+                      key={key}
+                      type="button"
+                      onClick={() => setEditIcon(val)}
+                      className={`w-6 h-6 rounded flex items-center justify-center hover:bg-accent border transition-all ${
+                        editIcon === val
+                          ? "border-primary bg-primary/10 text-primary"
+                          : "border-transparent text-muted-foreground"
+                      }`}
+                    >
+                      <Ico className="h-3.5 w-3.5" />
+                    </button>
+                  );
+                })}
               </div>
             </div>
           ) : (
@@ -367,6 +405,26 @@ export function CategorySettings({ groupId }: CategorySettingsProps) {
                 </button>
               ))}
             </div>
+            <div className="flex items-center gap-1 flex-wrap border-t border-border/40 pt-2">
+              {CATEGORY_LUCIDE_KEYS.map((key) => {
+                const Ico = CATEGORY_LUCIDE_ICONS[key];
+                const val = `lucide:${key}`;
+                return (
+                  <button
+                    key={key}
+                    type="button"
+                    onClick={() => setNewIcon(val)}
+                    className={`w-6 h-6 rounded flex items-center justify-center hover:bg-accent border transition-all ${
+                      newIcon === val
+                        ? "border-primary bg-primary/10 text-primary"
+                        : "border-transparent text-muted-foreground"
+                    }`}
+                  >
+                    <Ico className="h-3.5 w-3.5" />
+                  </button>
+                );
+              })}
+            </div>
             <div className="flex gap-2 justify-end">
               <Button size="sm" variant="ghost" onClick={() => setAddingParentId(undefined)} className="h-8 px-2.5 text-xs">
                 Hủy
@@ -404,7 +462,7 @@ export function CategorySettings({ groupId }: CategorySettingsProps) {
 
   return (
     <Card className="border border-border shadow-sm">
-      <CardHeader className="pb-3 flex flex-row items-center justify-between">
+      <CardHeader className="pb-3 flex flex-row flex-wrap gap-2 items-center justify-between">
         <div>
           <CardTitle className="text-base font-bold">Danh mục Chi tiêu Nhóm</CardTitle>
           <p className="text-xs text-muted-foreground">Thiết lập các danh mục chi tiêu riêng cho nhóm này.</p>
@@ -457,6 +515,26 @@ export function CategorySettings({ groupId }: CategorySettingsProps) {
                   {emoji}
                 </button>
               ))}
+            </div>
+            <div className="flex items-center gap-1 flex-wrap border-t border-border/40 pt-2">
+              {CATEGORY_LUCIDE_KEYS.map((key) => {
+                const Ico = CATEGORY_LUCIDE_ICONS[key];
+                const val = `lucide:${key}`;
+                return (
+                  <button
+                    key={key}
+                    type="button"
+                    onClick={() => setNewIcon(val)}
+                    className={`w-6 h-6 rounded flex items-center justify-center hover:bg-accent border transition-all ${
+                      newIcon === val
+                        ? "border-primary bg-primary/10 text-primary"
+                        : "border-transparent text-muted-foreground"
+                    }`}
+                  >
+                    <Ico className="h-3.5 w-3.5" />
+                  </button>
+                );
+              })}
             </div>
             <div className="flex gap-2 justify-end">
               <Button size="sm" variant="ghost" onClick={() => setAddingParentId(undefined)} className="h-8 px-2.5 text-xs">

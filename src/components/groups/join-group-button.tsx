@@ -48,7 +48,7 @@ export function JoinGroupButton({ groupId, initialPending = false }: JoinGroupBu
   if (isPending) {
     return (
       <div className="space-y-3">
-        <div className="p-3.5 rounded-xl bg-amber-500/10 border border-amber-500/20 text-amber-600 dark:text-amber-400 text-xs font-medium flex items-center justify-center gap-2">
+        <div className="p-3.5 rounded-xl bg-pending/10 border border-pending/20 text-pending dark:text-pending text-xs font-medium flex items-center justify-center gap-2">
           <Clock className="h-4 w-4 shrink-0 animate-pulse" />
           <span>Đã gửi yêu cầu, đang chờ Trưởng nhóm phê duyệt</span>
         </div>

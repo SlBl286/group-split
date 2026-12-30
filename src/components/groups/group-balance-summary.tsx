@@ -1,12 +1,12 @@
 "use client";
 
 import { useState } from "react";
-import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import {
   ArrowRight,
+  ChevronDown,
   Clock,
   Banknote,
   FileText,
@@ -68,6 +68,7 @@ export function GroupBalanceSummary({
   fundAllocations = [],
 }: GroupBalanceSummaryProps) {
   const [activeDebt, setActiveDebt] = useState<DebtEntry | null>(null);
+  const [expanded, setExpanded] = useState(false);
   const [breakdownDebt, setBreakdownDebt] = useState<DebtEntry | null>(null);
 
   const hasPendingSettlement = (debt: DebtEntry) => {
@@ -85,7 +86,7 @@ export function GroupBalanceSummary({
 
   return (
     <div className="space-y-4 animate-enter">
-      <div className="rounded-[24px] fintech-hero p-5 sm:p-7 space-y-5">
+      <div className="rounded-[24px] fintech-hero p-4 sm:p-7 space-y-2 sm:space-y-5">
         {/* Top Balance Summary */}
         <div className="relative z-10 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
           <div className="space-y-1.5">
@@ -93,7 +94,7 @@ export function GroupBalanceSummary({
               Số dư của bạn trong nhóm
             </p>
             <p
-              className={`text-3xl sm:text-[2.5rem] font-bold tracking-tight leading-none tnum ${
+              className={`text-[clamp(1.25rem,6.8vw,2.5rem)] font-bold tracking-tight leading-none tnum ${
                 isPositive
                   ? "text-emerald-300"
                   : isNegative
@@ -104,7 +105,7 @@ export function GroupBalanceSummary({
               {isPositive ? "+" : isNegative ? "-" : ""}
               {formatVND(Math.abs(myBalance.balance))}
             </p>
-            <p className="text-xs text-slate-300/80">
+            <p className="hidden sm:block text-xs text-slate-300/80">
               {isPositive
                 ? "Bạn đang được nhận lại tiền từ các thành viên khác"
                 : isNegative
@@ -114,7 +115,7 @@ export function GroupBalanceSummary({
           </div>
 
           <span
-            className={`self-start sm:self-center inline-flex items-center gap-1.5 rounded-full px-3.5 py-1.5 text-xs font-semibold backdrop-blur-md ${
+            className={`self-start sm:self-center hidden sm:inline-flex items-center gap-1.5 rounded-full px-3.5 py-1.5 text-xs font-semibold backdrop-blur-md ${
               isPositive
                 ? "bg-emerald-400/15 text-emerald-300 ring-1 ring-emerald-400/25"
                 : isNegative
@@ -141,9 +142,21 @@ export function GroupBalanceSummary({
           </span>
         </div>
 
+        {(myClaims.length > 0 || myDebts.length > 0) && (
+          <button
+            type="button"
+            aria-expanded={expanded}
+            onClick={() => setExpanded(!expanded)}
+            className="flex w-full items-center justify-between gap-2 border-t border-white/15 pt-2 text-xs font-medium sm:hidden"
+          >
+            <span>{expanded ? "Thu gọn" : "Xem công nợ"} · {myClaims.length} khoản nhận · {myDebts.length} khoản trả</span>
+            <ChevronDown className={`size-4 shrink-0 ${expanded ? "rotate-180" : ""}`} />
+          </button>
+        )}
+
         {/* List of claims to receive */}
         {myClaims.length > 0 && (
-          <div className="relative z-10 pt-4 border-t border-white/10 space-y-2.5">
+          <div className={`relative z-10 pt-3 border-t border-white/10 space-y-2 ${expanded ? "" : "hidden sm:block"}`}>
             <p className="text-[11px] font-semibold uppercase tracking-wider text-emerald-300/90">
               Khoản bạn sẽ nhận lại ({myClaims.length})
             </p>
@@ -156,10 +169,10 @@ export function GroupBalanceSummary({
                 return (
                   <div
                     key={key}
-                    className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 px-4 py-3"
+                    className="flex flex-wrap items-center justify-between gap-2 px-3 py-2.5"
                   >
                     <div className="flex items-center gap-2.5 min-w-0 flex-1">
-                      <Avatar className="h-8 w-8 shrink-0 border border-white/20">
+                      <Avatar className="h-7 w-7 shrink-0 border border-white/20">
                         {fromMember?.user.avatar && (
                           <AvatarImage
                             src={fromMember.user.avatar}
@@ -171,8 +184,8 @@ export function GroupBalanceSummary({
                           {getInitials(debt.fromUserName)}
                         </AvatarFallback>
                       </Avatar>
-                      <ArrowRight className="h-3.5 w-3.5 text-slate-400 shrink-0" />
-                      <Avatar className="h-8 w-8 shrink-0 border border-white/20">
+                      <ArrowRight className="hidden sm:block h-3.5 w-3.5 text-slate-400 shrink-0" />
+                      <Avatar className="hidden sm:flex h-7 w-7 shrink-0 border border-white/20">
                         {toMember?.user.avatar && (
                           <AvatarImage
                             src={toMember.user.avatar}
@@ -185,7 +198,7 @@ export function GroupBalanceSummary({
                         </AvatarFallback>
                       </Avatar>
                       <div className="min-w-0">
-                        <p className="text-sm font-medium text-white truncate">
+                        <p className="text-[13px] font-medium text-white wrap-anywhere">
                           <span className="font-semibold">{debt.fromUserName}</span>{" "}
                           <span className="text-slate-300/80">trả cho Bạn</span>
                         </p>
@@ -199,7 +212,7 @@ export function GroupBalanceSummary({
                       size="sm"
                       variant="ghost"
                       onClick={() => setBreakdownDebt(debt)}
-                      className="self-end sm:self-center gap-1.5 text-xs text-slate-200 bg-white/10 hover:bg-white/18 hover:text-white border border-white/10"
+                      className="ml-auto self-center gap-1.5 text-xs text-slate-200 bg-white/10 hover:bg-white/18 hover:text-white border border-white/10"
                       title="Xem chi tiết các hóa đơn cấu thành khoản tiền này"
                     >
                       <FileText className="h-3.5 w-3.5" />
@@ -214,7 +227,7 @@ export function GroupBalanceSummary({
 
         {/* List of user's own debts to settle */}
         {myDebts.length > 0 && (
-          <div className="relative z-10 pt-4 border-t border-white/10 space-y-2.5">
+          <div className={`relative z-10 pt-3 border-t border-white/10 space-y-2 ${expanded ? "" : "hidden sm:block"}`}>
             <p className="text-[11px] font-semibold uppercase tracking-wider text-rose-300/90">
               Khoản bạn cần thanh toán ({myDebts.length})
             </p>
@@ -228,10 +241,10 @@ export function GroupBalanceSummary({
                 return (
                   <div
                     key={key}
-                    className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 px-4 py-3"
+                    className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 px-3 py-2.5"
                   >
                     <div className="flex items-center gap-2.5 min-w-0 flex-1">
-                      <Avatar className="h-8 w-8 shrink-0 border border-white/20">
+                      <Avatar className="hidden sm:flex h-7 w-7 shrink-0 border border-white/20">
                         {fromMember?.user.avatar && (
                           <AvatarImage
                             src={fromMember.user.avatar}
@@ -243,8 +256,8 @@ export function GroupBalanceSummary({
                           {getInitials(debt.fromUserName)}
                         </AvatarFallback>
                       </Avatar>
-                      <ArrowRight className="h-3.5 w-3.5 text-slate-400 shrink-0" />
-                      <Avatar className="h-8 w-8 shrink-0 border border-white/20">
+                      <ArrowRight className="hidden sm:block h-3.5 w-3.5 text-slate-400 shrink-0" />
+                      <Avatar className="h-7 w-7 shrink-0 border border-white/20">
                         {toMember?.user.avatar && (
                           <AvatarImage
                             src={toMember.user.avatar}
@@ -257,7 +270,7 @@ export function GroupBalanceSummary({
                         </AvatarFallback>
                       </Avatar>
                       <div className="min-w-0">
-                        <p className="text-sm font-medium text-white truncate">
+                        <p className="text-[13px] font-medium text-white wrap-anywhere">
                           <span className="text-slate-300/80">Trả cho </span>
                           <span className="font-semibold">{debt.toUserName}</span>
                         </p>
@@ -267,7 +280,7 @@ export function GroupBalanceSummary({
                       </div>
                     </div>
 
-                    <div className="flex items-center gap-2 self-end sm:self-center shrink-0">
+                    <div className="flex flex-wrap justify-end items-center gap-1.5 self-end sm:self-center shrink-0">
                       <Button
                         size="sm"
                         variant="ghost"
@@ -282,7 +295,7 @@ export function GroupBalanceSummary({
                       {pending ? (
                         <Badge
                           variant="secondary"
-                          className="gap-1.5 font-semibold text-xs bg-amber-400/20 text-amber-200 ring-1 ring-amber-400/30 border-none h-8 px-3"
+                          className="gap-1.5 font-semibold text-xs bg-pending/25 text-pending ring-1 ring-pending/30 border-none h-8 px-3"
                         >
                           <Clock className="h-3.5 w-3.5 animate-pulse" />
                           Chờ duyệt

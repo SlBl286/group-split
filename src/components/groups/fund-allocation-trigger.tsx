@@ -7,6 +7,7 @@ import { FundAllocationForm } from "./fund-allocation-form";
 
 interface Member {
   userId: string;
+  excludeFromFund?: boolean;
   user: {
     id: string;
     displayName: string;
@@ -18,12 +19,14 @@ interface FundAllocationTriggerProps {
   groupId: string;
   members: Member[];
   isFundManager: boolean;
+  currentUserId?: string;
 }
 
 export function FundAllocationTrigger({
   groupId,
   members,
   isFundManager,
+  currentUserId,
 }: FundAllocationTriggerProps) {
   const [isOpen, setIsOpen] = useState(false);
 
@@ -34,9 +37,10 @@ export function FundAllocationTrigger({
       <Button
         onClick={() => setIsOpen(true)}
         size="lg"
-        className="gap-2 shrink-0 h-11 md:h-12 px-5 md:px-6 text-sm md:text-base font-bold shadow-md rounded-xl bg-amber-600 hover:bg-amber-700 text-white dark:bg-amber-600 dark:hover:bg-amber-700 cursor-pointer"
+        variant="outline"
+        className="gap-1.5 shrink-0 font-semibold rounded-xl border-primary/40 bg-transparent text-primary hover:bg-primary/10 hover:text-primary dark:bg-transparent dark:hover:bg-primary/10 cursor-pointer"
       >
-        <Coins className="h-5 w-5 text-white" />
+        <Coins className="h-4 w-4" />
         <span>Cấp tiền quỹ</span>
       </Button>
 
@@ -45,6 +49,7 @@ export function FundAllocationTrigger({
         onOpenChange={setIsOpen}
         groupId={groupId}
         members={members}
+        currentUserId={currentUserId}
       />
     </>
   );

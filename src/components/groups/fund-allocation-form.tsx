@@ -20,6 +20,7 @@ import { Loader2, Check } from "lucide-react";
 
 interface Member {
   userId: string;
+  excludeFromFund?: boolean;
   user: {
     id: string;
     displayName: string;
@@ -32,6 +33,7 @@ interface FundAllocationFormProps {
   onOpenChange: (open: boolean) => void;
   groupId: string;
   members: Member[];
+  currentUserId?: string;
   onSuccess?: () => void;
 }
 
@@ -40,6 +42,7 @@ export function FundAllocationForm({
   onOpenChange,
   groupId,
   members,
+  currentUserId,
   onSuccess,
 }: FundAllocationFormProps) {
   const router = useRouter();
@@ -47,8 +50,9 @@ export function FundAllocationForm({
   const [amount, setAmount] = useState("40000"); // Mặc định 40,000 VND
   const [date, setDate] = useState<Date>(new Date());
   const [note, setNote] = useState("Cấp tiền ăn trưa");
+  // Mặc định chọn tất cả, trừ thành viên được cấu hình loại khỏi cấp quỹ
   const [selectedMembers, setSelectedMembers] = useState<Set<string>>(
-    new Set(members.map((m) => m.userId))
+    new Set(members.filter((m) => !m.excludeFromFund).map((m) => m.userId))
   );
 
   const parsedAmount = parseFloat(amount) || 0;
@@ -115,7 +119,7 @@ export function FundAllocationForm({
 
   return (
     <Dialog open={isOpen} onOpenChange={onOpenChange}>
-      <DialogContent className="max-w-md mx-auto overflow-y-auto max-h-[90vh]">
+      <DialogContent className="sm:max-w-2xl">
         <DialogHeader>
           <DialogTitle className="font-bold text-lg">Cấp tiền quỹ nhóm</DialogTitle>
           <DialogDescription className="text-xs text-muted-foreground">
@@ -177,9 +181,9 @@ export function FundAllocationForm({
 
           {/* Recipients Selector */}
           <div className="space-y-2">
-            <div className="flex items-center justify-between">
+            <div className="flex flex-wrap gap-2 items-center justify-between">
               <Label>Thành viên nhận quỹ ({selectedMembers.size})</Label>
-              <div className="flex gap-2 text-[10px] font-bold">
+              <div className="flex gap-2 text-xs font-bold">
                 <button
                   type="button"
                   onClick={selectAll}
@@ -198,7 +202,7 @@ export function FundAllocationForm({
               </div>
             </div>
 
-            <div className="grid grid-cols-2 gap-2 max-h-40 overflow-y-auto p-1 border rounded-lg bg-muted/20">
+            <div className="grid grid-cols-1 min-[400px]:grid-cols-2 gap-2 max-h-40 overflow-y-auto p-1 border rounded-lg bg-muted/20">
               {members.map((m) => {
                 const isSelected = selectedMembers.has(m.userId);
                 return (
@@ -217,7 +221,10 @@ export function FundAllocationForm({
                         {getInitials(m.user.displayName)}
                       </AvatarFallback>
                     </Avatar>
-                    <span className="truncate text-[11px] font-medium pr-4">{m.user.displayName}</span>
+                    <span className="truncate text-[11px] font-medium pr-4">
+                      {m.user.displayName}
+                      {m.userId === currentUserId && " (Bạn)"}
+                    </span>
                     {isSelected && (
                       <span className="absolute right-1.5 top-1/2 -translate-y-1/2 bg-primary-foreground text-primary rounded-full p-0.5 shrink-0">
                         <Check className="h-2.5 w-2.5" />
@@ -231,7 +238,7 @@ export function FundAllocationForm({
 
           {parsedAmount > 0 && selectedMembers.size > 0 && (
             <div className="bg-primary/5 rounded-xl border border-primary/10 p-3 text-xs space-y-1">
-              <div className="flex justify-between font-semibold">
+              <div className="flex flex-wrap gap-2 justify-between font-semibold">
                 <span className="text-muted-foreground">Tổng tiền quỹ phát ra:</span>
                 <span className="text-primary font-bold">{formatVND(parsedAmount * selectedMembers.size)}</span>
               </div>

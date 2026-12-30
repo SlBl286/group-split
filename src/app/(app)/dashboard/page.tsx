@@ -347,9 +347,9 @@ export default async function DashboardPage({
       {/* Hero Financial Position + Groups Needing Attention */}
       <section className="grid grid-cols-1 lg:grid-cols-12 gap-5 animate-enter stagger-1">
         {/* Signature Fintech Hero Card (Overall Net Balance) */}
-        <div className="lg:col-span-7 rounded-[24px] fintech-hero p-6 sm:p-7 flex flex-col justify-between space-y-6">
+        <div className="lg:col-span-7 rounded-[24px] fintech-hero p-4 sm:p-7 flex flex-col justify-between space-y-6">
           <div className="relative z-10 space-y-2.5">
-            <div className="flex items-center justify-between gap-2">
+            <div className="flex flex-wrap items-center justify-between gap-2">
               <span className="text-[11px] font-semibold uppercase tracking-wider text-slate-300/85">
                 Số dư ròng toàn bộ nhóm
               </span>
@@ -382,7 +382,7 @@ export default async function DashboardPage({
             </div>
 
             <p
-              className={`text-3xl sm:text-[2.5rem] font-bold tracking-tight leading-none tnum ${
+              className={`text-[clamp(1.25rem,6.8vw,2.5rem)] font-bold tracking-tight leading-none tnum ${
                 netBalance > 0.01
                   ? "text-emerald-300"
                   : netBalance < -0.01
@@ -405,7 +405,7 @@ export default async function DashboardPage({
             <div className="rounded-2xl bg-white/[0.07] border border-white/[0.09] backdrop-blur-md p-4 flex items-center justify-between gap-3">
               <div className="space-y-0.5 min-w-0">
                 <p className="text-xs text-slate-300/80 font-medium">Bạn được nhận</p>
-                <p className="text-lg font-bold text-emerald-300 tnum truncate">
+                <p className="text-lg font-bold text-emerald-300 tnum">
                   +{formatVND(totalReceivable)}
                 </p>
               </div>
@@ -417,7 +417,7 @@ export default async function DashboardPage({
             <div className="rounded-2xl bg-white/[0.07] border border-white/[0.09] backdrop-blur-md p-4 flex items-center justify-between gap-3">
               <div className="space-y-0.5 min-w-0">
                 <p className="text-xs text-slate-300/80 font-medium">Bạn cần trả</p>
-                <p className="text-lg font-bold text-rose-300 tnum truncate">
+                <p className="text-lg font-bold text-rose-300 tnum">
                   {totalPayable > 0.01 ? `-${formatVND(totalPayable)}` : formatVND(0)}
                 </p>
               </div>
@@ -430,7 +430,7 @@ export default async function DashboardPage({
 
         {/* Groups Balance Quick List */}
         <Card className="lg:col-span-5 rounded-[24px] p-0 flex flex-col">
-          <CardHeader className="px-6 pt-5 pb-3 flex flex-row items-center justify-between">
+          <CardHeader className="px-4 sm:px-6 pt-5 pb-3 flex flex-row flex-wrap gap-2 items-center justify-between">
             <CardTitle className="text-sm font-semibold flex items-center gap-2">
               <Users className="h-4 w-4 text-muted-foreground" />
               Số dư theo nhóm
@@ -503,7 +503,7 @@ export default async function DashboardPage({
 
       {/* Personal Spending Analytics Section */}
       <section className="space-y-5 animate-enter stagger-2">
-        <div className="flex flex-col md:flex-row md:items-center justify-between gap-3">
+        <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-3">
           <div>
             <h2 className="text-lg font-semibold tracking-tight text-foreground">
               Phân tích chi tiêu cá nhân
@@ -518,23 +518,23 @@ export default async function DashboardPage({
         {/* Unified 3-Metric Strip (No loud gradient cards) */}
         <Card className="p-0 overflow-hidden">
           <div className="grid grid-cols-1 sm:grid-cols-3 divide-y sm:divide-y-0 sm:divide-x divide-border/70">
-            <div className="p-5 sm:p-6 space-y-1">
+            <div className="p-4 lg:p-6 space-y-1">
               <p className="text-xs font-medium text-muted-foreground">Tổng chi tiêu cá nhân</p>
-              <p className="text-2xl font-bold tracking-tight text-foreground tnum">
+              <p className="text-xl lg:text-2xl font-bold tracking-tight text-foreground tnum">
                 {formatVND(totalSpending)}
               </p>
               <p className="text-[11px] text-muted-foreground">Phần chia của bạn trong kỳ lọc</p>
             </div>
-            <div className="p-5 sm:p-6 space-y-1">
+            <div className="p-4 lg:p-6 space-y-1">
               <p className="text-xs font-medium text-muted-foreground">Trung bình mỗi ngày</p>
-              <p className="text-2xl font-bold tracking-tight text-foreground tnum">
+              <p className="text-xl lg:text-2xl font-bold tracking-tight text-foreground tnum">
                 {formatVND(dailyAverage)}
               </p>
               <p className="text-[11px] text-muted-foreground">Tính trên {daysDiff} ngày</p>
             </div>
-            <div className="p-5 sm:p-6 space-y-1">
+            <div className="p-4 lg:p-6 space-y-1">
               <p className="text-xs font-medium text-muted-foreground">Số hóa đơn tham gia</p>
-              <p className="text-2xl font-bold tracking-tight text-foreground tnum">
+              <p className="text-xl lg:text-2xl font-bold tracking-tight text-foreground tnum">
                 {transactionCount}
               </p>
               <p className="text-[11px] text-muted-foreground">Giao dịch đã được duyệt</p>
@@ -604,7 +604,7 @@ export default async function DashboardPage({
           </Card>
 
           <Card className="lg:col-span-3">
-            <CardHeader className="pb-2 flex flex-row items-center justify-between">
+            <CardHeader className="pb-2 flex flex-row flex-wrap gap-2 items-center justify-between">
               <CardTitle className="text-sm font-semibold flex items-center gap-2">
                 <Receipt className="h-4 w-4 text-muted-foreground" />
                 Giao dịch gần đây
@@ -631,7 +631,7 @@ export default async function DashboardPage({
                       <Link
                         key={exp.id}
                         href={`/groups/${exp.groupId}`}
-                        className="flex items-center gap-3.5 py-3 px-2 rounded-xl hover:bg-muted/50 transition-colors"
+                        className="grid grid-cols-[auto_minmax(0,1fr)] items-center gap-x-3 gap-y-1.5 sm:flex sm:gap-3.5 py-3 px-2 rounded-xl hover:bg-muted/50 transition-colors"
                       >
                         <div className="w-10 h-10 rounded-2xl bg-muted/80 flex items-center justify-center text-base shrink-0">
                           {catIcon}
@@ -660,7 +660,7 @@ export default async function DashboardPage({
                           </div>
                         </div>
 
-                        <div className="text-right shrink-0">
+                        <div className="max-sm:col-start-2 max-sm:flex max-sm:flex-wrap max-sm:items-baseline max-sm:gap-x-2 sm:shrink-0 sm:text-right">
                           <p className="text-sm font-semibold text-foreground tnum">
                             {formatVND(myShare)}
                           </p>

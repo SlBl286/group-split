@@ -144,10 +144,10 @@ export function FundContributionDialog({
 
   return (
     <Dialog open={isOpen} onOpenChange={onOpenChange}>
-      <DialogContent className="sm:max-w-md max-h-[90vh] overflow-y-auto">
+      <DialogContent className="sm:max-w-md">
         <DialogHeader>
           <DialogTitle className="flex items-center gap-2 text-lg">
-            <Coins className="h-5 w-5 text-amber-500" />
+            <Coins className="h-5 w-5 text-pending" />
             {activeContribution ? "Quét mã VietQR Góp quỹ" : "Góp quỹ hoạt động nhóm"}
           </DialogTitle>
           <DialogDescription className="text-xs">
@@ -212,8 +212,8 @@ export function FundContributionDialog({
             </div>
 
             {/* Thông tin người nhận */}
-            <div className="p-3 rounded-xl bg-amber-500/10 border border-amber-500/20 text-xs space-y-1">
-              <p className="font-semibold text-amber-700 dark:text-amber-300 flex items-center gap-1.5">
+            <div className="p-3 rounded-xl bg-pending/10 border border-pending/20 text-xs space-y-1">
+              <p className="font-semibold text-pending dark:text-pending flex items-center gap-1.5">
                 <ShieldCheck className="h-4 w-4" />
                 Người giữ Quỹ nhóm: {owner.displayName} {isOwner && "(Chính bạn)"}
               </p>
@@ -237,7 +237,7 @@ export function FundContributionDialog({
               <Button
                 type="submit"
                 disabled={loading || parsedAmount <= 0}
-                className="flex-1 font-bold bg-amber-600 hover:bg-amber-700 text-white dark:bg-amber-600"
+                className="flex-1 font-bold bg-primary hover:bg-primary/90 text-white dark:bg-primary"
               >
                 {loading ? (
                   <>
@@ -264,7 +264,7 @@ export function FundContributionDialog({
                   <img
                     src={qrImageUrl}
                     alt="VietQR Chuyển khoản"
-                    className="w-56 h-56 object-contain"
+                    className="w-full max-w-56 h-auto object-contain"
                   />
                 </div>
                 <p className="text-[11px] text-muted-foreground mt-2 text-center">
@@ -285,22 +285,22 @@ export function FundContributionDialog({
 
             {/* Chi tiết chuyển khoản */}
             <div className="space-y-2 p-3.5 rounded-xl bg-muted/60 border text-xs">
-              <div className="flex items-center justify-between py-1 border-b border-border/50">
+              <div className="flex flex-wrap gap-2 items-center justify-between py-1 border-b border-border/50">
                 <span className="text-muted-foreground">Số tiền góp quỹ:</span>
-                <span className="font-bold font-mono text-sm text-amber-600 dark:text-amber-400">
+                <span className="font-bold font-mono text-sm text-pending dark:text-pending">
                   {formatVND(activeContribution.amount)}
                 </span>
               </div>
 
               {owner.bankName && (
-                <div className="flex items-center justify-between py-1 border-b border-border/50">
+                <div className="flex flex-wrap gap-2 items-center justify-between py-1 border-b border-border/50">
                   <span className="text-muted-foreground">Ngân hàng:</span>
                   <span className="font-semibold">{owner.bankName}</span>
                 </div>
               )}
 
               {owner.accountNumber && (
-                <div className="flex items-center justify-between py-1 border-b border-border/50">
+                <div className="flex flex-wrap gap-2 items-center justify-between py-1 border-b border-border/50">
                   <span className="text-muted-foreground">Số tài khoản:</span>
                   <div className="flex items-center gap-1.5 font-mono font-bold">
                     <span>{owner.accountNumber}</span>
@@ -321,23 +321,23 @@ export function FundContributionDialog({
               )}
 
               {owner.accountName && (
-                <div className="flex items-center justify-between py-1 border-b border-border/50">
+                <div className="flex flex-wrap gap-2 items-center justify-between py-1 border-b border-border/50">
                   <span className="text-muted-foreground">Tên người nhận:</span>
                   <span className="font-semibold uppercase">{owner.accountName}</span>
                 </div>
               )}
 
-              <div className="flex items-center justify-between py-1 bg-amber-500/10 px-2 rounded-lg -mx-1">
+              <div className="flex flex-wrap gap-2 items-center justify-between py-1 bg-pending/10 px-2 rounded-lg -mx-1">
                 <div className="flex flex-col">
-                  <span className="font-bold text-amber-700 dark:text-amber-300">Nội dung chuyển khoản:</span>
+                  <span className="font-bold text-pending dark:text-pending">Nội dung chuyển khoản:</span>
                   <span className="text-[10px] text-muted-foreground">(Giữ nguyên để khớp tự động)</span>
                 </div>
-                <div className="flex items-center gap-1.5 font-mono font-bold text-amber-600 dark:text-amber-400">
+                <div className="flex items-center gap-1.5 font-mono font-bold text-pending dark:text-pending">
                   <span>GQ{activeContribution.id}</span>
                   <Button
                     variant="ghost"
                     size="icon"
-                    className="h-6 w-6 hover:bg-amber-500/20"
+                    className="h-6 w-6 hover:bg-pending/20"
                     onClick={() => handleCopy(`GQ${activeContribution.id}`, "nội dung")}
                   >
                     {copiedField === "nội dung" ? (
@@ -358,7 +358,7 @@ export function FundContributionDialog({
                   toast.info("Yêu cầu góp quỹ đã được lưu lại. Hệ thống sẽ cập nhật ngay khi Trưởng nhóm xác nhận.");
                   router.refresh();
                 }}
-                className="w-full font-bold bg-amber-600 hover:bg-amber-700 text-white cursor-pointer"
+                className="w-full font-bold bg-primary hover:bg-primary/90 text-white cursor-pointer"
               >
                 Tôi đã chuyển khoản xong
               </Button>

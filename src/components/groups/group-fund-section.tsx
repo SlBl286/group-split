@@ -190,7 +190,7 @@ export function GroupFundSection({
         <div className="relative z-10 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
           <div className="space-y-1.5">
             <div className="flex items-center gap-2">
-              <span className="w-7 h-7 rounded-xl bg-white/10 text-amber-300 flex items-center justify-center">
+              <span className="w-7 h-7 rounded-xl bg-white/10 text-pending flex items-center justify-center">
                 <Wallet className="h-4 w-4" />
               </span>
               <span className="text-[11px] font-semibold uppercase tracking-wider text-slate-300/85">
@@ -198,7 +198,7 @@ export function GroupFundSection({
               </span>
             </div>
             <p
-              className={`text-3xl sm:text-[2.5rem] font-bold tracking-tight leading-none tnum ${
+              className={`text-[clamp(1.25rem,6.8vw,2.5rem)] font-bold tracking-tight leading-none tnum ${
                 currentFundBalance > 0
                   ? "text-emerald-300"
                   : currentFundBalance < 0
@@ -217,7 +217,7 @@ export function GroupFundSection({
             </p>
           </div>
 
-          <div className="flex flex-wrap items-center gap-2 sm:self-center">
+          <div className="flex flex-wrap max-sm:[&>button]:w-full items-center gap-2 sm:self-center">
             <Button
               onClick={() => {
                 setSelectedContributionForQr(null);
@@ -279,12 +279,12 @@ export function GroupFundSection({
 
       {/* Tabs Lịch sử Quỹ nhóm: Lịch sử Góp quỹ & Lịch sử Chi tiêu */}
       <Tabs defaultValue="contributions" className="space-y-4">
-        <TabsList className="grid w-full grid-cols-2 max-w-md h-9 p-1">
-          <TabsTrigger value="contributions" className="gap-1.5 text-xs font-semibold">
+        <TabsList className="grid w-full grid-cols-2 max-w-md group-data-horizontal/tabs:h-auto p-1">
+          <TabsTrigger value="contributions" className="min-h-10 gap-1 whitespace-normal text-xs sm:gap-1.5 font-semibold">
             <Coins className="h-3.5 w-3.5" />
             Lịch sử nộp quỹ ({fundContributions.length})
           </TabsTrigger>
-          <TabsTrigger value="expenses" className="gap-1.5 text-xs font-semibold">
+          <TabsTrigger value="expenses" className="min-h-10 gap-1 whitespace-normal text-xs sm:gap-1.5 font-semibold">
             <Receipt className="h-3.5 w-3.5" />
             Lịch sử chi từ quỹ ({fundExpenses.length})
           </TabsTrigger>
@@ -295,7 +295,7 @@ export function GroupFundSection({
           {fundContributions.length === 0 ? (
             <Card className="border border-dashed shadow-sm">
               <CardContent className="py-12 text-center space-y-3">
-                <div className="h-12 w-12 rounded-2xl bg-amber-500/10 text-amber-600 dark:text-amber-400 flex items-center justify-center mx-auto">
+                <div className="h-12 w-12 rounded-2xl bg-pending/10 text-pending dark:text-pending flex items-center justify-center mx-auto">
                   <Coins className="h-6 w-6" />
                 </div>
                 <div className="space-y-1">
@@ -307,7 +307,7 @@ export function GroupFundSection({
                 <Button
                   onClick={() => setIsContributeOpen(true)}
                   size="sm"
-                  className="font-bold bg-amber-600 hover:bg-amber-700 text-white"
+                  className="font-bold bg-primary hover:bg-primary/90 text-white"
                 >
                   <Plus className="h-4 w-4 mr-1" />
                   Góp quỹ lần đầu
@@ -353,7 +353,7 @@ export function GroupFundSection({
                                 <Check className="h-3 w-3" /> Đã nhận tiền
                               </Badge>
                             ) : isPending ? (
-                              <Badge variant="secondary" className="text-[10px] bg-amber-500/10 text-amber-600 border border-amber-500/20 font-semibold gap-1">
+                              <Badge variant="secondary" className="text-[10px] bg-pending/10 text-pending border border-pending/20 font-semibold gap-1">
                                 <Clock className="h-3 w-3" /> Chờ Trưởng nhóm duyệt
                               </Badge>
                             ) : (
@@ -369,12 +369,12 @@ export function GroupFundSection({
                         </div>
                       </div>
 
-                      <div className="flex items-center justify-between sm:justify-end gap-3 shrink-0 pt-2 sm:pt-0 border-t sm:border-0 border-border/40">
+                      <div className="flex flex-wrap items-center justify-between sm:justify-end gap-3 shrink-0 pt-2 sm:pt-0 border-t sm:border-0 border-border/40">
                         <span className="text-base sm:text-lg font-black font-mono text-emerald-600 dark:text-emerald-400">
                           +{formatVND(c.amount)}
                         </span>
 
-                        <div className="flex items-center gap-1.5">
+                        <div className="flex flex-wrap items-center gap-1.5">
                           {/* Trưởng nhóm duyệt hoặc từ chối */}
                           {isOwner && isPending && (
                             <>
@@ -484,7 +484,7 @@ export function GroupFundSection({
                           <h4 className="font-bold text-sm text-foreground truncate">
                             {expense.title}
                           </h4>
-                          <Badge variant="secondary" className="bg-amber-500/10 text-amber-700 dark:text-amber-300 border-amber-500/20 text-[10px] font-bold">
+                          <Badge variant="secondary" className="bg-pending/10 text-pending dark:text-pending border-pending/20 text-[10px] font-bold">
                             🏦 Chi từ Quỹ nhóm
                           </Badge>
                           <Badge variant="outline" className="text-[10px]">
@@ -504,7 +504,7 @@ export function GroupFundSection({
                         </div>
                       </div>
 
-                      <div className="flex items-center justify-between sm:justify-end gap-3 shrink-0 border-t sm:border-0 pt-2 sm:pt-0">
+                      <div className="flex flex-wrap items-center justify-between sm:justify-end gap-3 shrink-0 border-t sm:border-0 pt-2 sm:pt-0">
                         <span className="text-base sm:text-lg font-black font-mono text-rose-600 dark:text-rose-400">
                           -{formatVND(expense.amount)}
                         </span>

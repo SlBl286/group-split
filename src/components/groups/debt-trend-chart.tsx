@@ -58,9 +58,9 @@ const LINE_COLORS = [
   "#10b981", // emerald
   "#3b82f6", // blue
   "#f43f5e", // rose
-  "#eab308", // yellow
+  "#b89a3e", // mustard
   "#a855f7", // purple
-  "#f97316", // orange
+  "#9c5a34", // burnt clay
   "#06b6d4", // cyan
   "#ec4899", // pink
 ];

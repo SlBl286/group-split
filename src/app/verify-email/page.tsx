@@ -118,7 +118,7 @@ function VerifyEmailForm() {
             </div>
 
             <div className="space-y-2">
-              <div className="flex items-center justify-between">
+              <div className="flex flex-wrap gap-2 items-center justify-between">
                 <Label htmlFor="otp">Mã xác thực OTP (6 số)</Label>
                 <Button
                   type="button"
@@ -164,9 +164,9 @@ function VerifyEmailForm() {
 
 export default function VerifyEmailPage() {
   return (
-    <div className="min-h-screen flex flex-col justify-center items-center p-4 bg-muted/20">
+    <div className="min-h-dvh wrap-anywhere flex flex-col justify-center items-center p-4 bg-muted/20">
       <div className="w-full max-w-md space-y-6">
-        <div className="flex items-center justify-between">
+        <div className="flex flex-wrap gap-2 items-center justify-between">
           <Link
             href="/login"
             className="inline-flex items-center gap-1 text-xs font-semibold text-muted-foreground hover:text-foreground transition-colors"

@@ -7,7 +7,6 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { Card, CardContent } from "@/components/ui/card";
-import { Switch } from "@/components/ui/switch";
 import { Badge } from "@/components/ui/badge";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Separator } from "@/components/ui/separator";
@@ -16,7 +15,7 @@ import { formatVND, getInitials } from "@/lib/utils/format";
 import { cn } from "@/lib/utils";
 import { Loader2, Equal, Sliders, Check, ChevronDown, Clock, Wallet, Coins, Users, ShieldCheck } from "lucide-react";
 import { DatePicker } from "@/components/ui/date-picker";
-import { CategorySelectDropdown } from "@/components/expenses/category-select-dropdown";
+import { CategoryIcon } from "@/lib/category-icon";
 
 interface Category {
   id: string;
@@ -96,18 +95,13 @@ interface AddExpenseFormProps {
   members: Member[];
   currentUserId: string;
   initialExpense?: InitialExpense;
+  onSuccess?: () => void;
+  onCancel?: () => void;
 }
 
-const CATEGORIES = [
-  { id: "Ăn uống", label: "Ăn uống", emoji: "🍽️" },
-  { id: "Di chuyển", label: "Di chuyển", emoji: "🚗" },
-  { id: "Mua sắm", label: "Mua sắm", emoji: "🛒" },
-  { id: "Giải trí", label: "Giải trí", emoji: "🎉" },
-  { id: "Sinh hoạt", label: "Sinh hoạt", emoji: "🏠" },
-  { id: "Khác", label: "Khác", emoji: "📦" },
-];
+const sectionClass = "max-sm:[--card-spacing:0px] max-sm:rounded-none max-sm:border-0 max-sm:bg-transparent max-sm:shadow-none max-sm:overflow-visible";
 
-export function AddExpenseForm({ groupId, members, currentUserId, initialExpense }: AddExpenseFormProps) {
+export function AddExpenseForm({ groupId, members, currentUserId, initialExpense, onSuccess, onCancel }: AddExpenseFormProps) {
   const router = useRouter();
   const isEdit = !!initialExpense;
   const [loading, setLoading] = useState(false);
@@ -158,7 +152,8 @@ export function AddExpenseForm({ groupId, members, currentUserId, initialExpense
   const [selectedCategoryId, setSelectedCategoryId] = useState<string | null>(
     initialExpense?.categoryId ?? null
   );
-  const [categoryOpen, setCategoryOpen] = useState(false);
+  const categoryOptions = flattenTree(buildCategoryTree(categories));
+  const selectedCategory = categories.find((cat) => cat.id === selectedCategoryId);
   const [date, setDate] = useState<Date>(
     initialExpense ? new Date(initialExpense.date) : new Date()
   );
@@ -454,7 +449,11 @@ export function AddExpenseForm({ groupId, members, currentUserId, initialExpense
             ? "Đã cập nhật hoá đơn! Đang chờ Trưởng nhóm duyệt lại."
             : "Đã thêm hoá đơn! Đang chờ Trưởng nhóm duyệt."
         );
-        router.push(`/groups/${groupId}`);
+        if (onSuccess) {
+          onSuccess();
+        } else {
+          router.push(`/groups/${groupId}`);
+        }
         router.refresh();
       }
     } catch (err) {
@@ -465,7 +464,7 @@ export function AddExpenseForm({ groupId, members, currentUserId, initialExpense
   }
 
   return (
-    <form onSubmit={handleSubmit} className="space-y-5">
+    <form onSubmit={handleSubmit} className="space-y-3 sm:space-y-5">
       {isEdit && (
         <div className="p-3.5 rounded-xl border border-blue-500/30 bg-blue-500/10 flex items-center gap-3 text-xs sm:text-sm">
           <Clock className="h-4 w-4 text-blue-500 shrink-0" />
@@ -478,8 +477,8 @@ export function AddExpenseForm({ groupId, members, currentUserId, initialExpense
         </div>
       )}
 
-      <Card>
-        <CardContent className="pt-6 space-y-4">
+      <Card className={sectionClass}>
+        <CardContent className="space-y-3 sm:space-y-4">
           {/* Title */}
           <div className="space-y-2">
             <Label htmlFor="expense-title">Tên hoá đơn *</Label>
@@ -489,26 +488,80 @@ export function AddExpenseForm({ groupId, members, currentUserId, initialExpense
               defaultValue={initialExpense?.title}
               placeholder="VD: Tiền ăn trưa, Tiền xăng..."
               required
-              className="h-11"
+              className="h-10 sm:h-11"
             />
           </div>
 
-          {/* Custom Category Dropdown */}
+          {/* Danh mục */}
           <div className="space-y-2">
             <Label>Danh mục chi tiêu *</Label>
-            <CategorySelectDropdown
-              categories={categories}
-              selectedCategoryId={selectedCategoryId}
-              onSelectCategory={(cat) => {
-                setSelectedCategoryId(cat.id);
-                setCategory(cat.name);
-              }}
-              loading={categories.length === 0}
-            />
+            {categories.length === 0 ? (
+              <div className="flex items-center gap-2 py-2 text-xs text-muted-foreground">
+                <Loader2 className="h-4 w-4 animate-spin" />
+                Đang tải danh mục…
+              </div>
+            ) : (
+              <div className="relative sm:grid sm:grid-cols-3 sm:gap-2">
+                <select
+                  aria-label="Danh mục chi tiêu"
+                  className="h-10 w-full appearance-none truncate rounded-xl border border-input bg-card px-10 text-base focus-visible:ring-2 focus-visible:ring-ring sm:hidden"
+                  value={selectedCategory?.id ?? ""}
+                  onChange={(event) => {
+                    const cat = categories.find((item) => item.id === event.target.value);
+                    if (cat) {
+                      setSelectedCategoryId(cat.id);
+                      setCategory(cat.name);
+                    }
+                  }}
+                >
+                  {!selectedCategory && <option value="" disabled>{category || "Chọn danh mục"}</option>}
+                  {categoryOptions.map(({ category: cat, depth }) => (
+                    <option key={cat.id} value={cat.id}>{"↳ ".repeat(depth)}{cat.name}</option>
+                  ))}
+                </select>
+                <span className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-primary sm:hidden">
+                  <CategoryIcon icon={selectedCategory?.icon || "📦"} size={18} />
+                </span>
+                <ChevronDown className="pointer-events-none absolute right-3 top-1/2 size-4 -translate-y-1/2 sm:hidden" />
+                {categoryOptions.map(({ category: cat, depth }) => {
+                  const selected = selectedCategoryId === cat.id;
+                  return (
+                    <button
+                      key={cat.id}
+                      type="button"
+                      onClick={() => {
+                        setSelectedCategoryId(cat.id);
+                        setCategory(cat.name);
+                      }}
+                      className={cn(
+                        "hidden sm:flex items-center gap-2 p-2.5 rounded-xl border text-left transition-all cursor-pointer",
+                        selected
+                          ? "border-primary bg-primary/10 shadow-xs"
+                          : "border-border hover:bg-muted/50"
+                      )}
+                    >
+                      <span className="w-8 h-8 shrink-0 rounded-lg bg-muted flex items-center justify-center">
+                        <CategoryIcon icon={cat.icon} size={18} />
+                      </span>
+                      <span
+                        className={cn(
+                          "text-[13px] font-semibold truncate min-w-0",
+                          selected ? "text-primary" : "text-foreground"
+                        )}
+                      >
+                        {depth > 0 && <span className="text-muted-foreground">↳ </span>}
+                        {cat.name}
+                      </span>
+                      {selected && <Check className="h-4 w-4 text-primary ml-auto shrink-0" />}
+                    </button>
+                  );
+                })}
+              </div>
+            )}
           </div>
 
           {/* Amount & Date Grid */}
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+          <div className="grid grid-cols-1 min-[375px]:grid-cols-[minmax(0,1fr)_8rem] sm:grid-cols-2 gap-2 sm:gap-4">
             {/* Prominent Amount Input */}
             <div className="space-y-2">
               <Label htmlFor="expense-amount">Tổng tiền (VND) *</Label>
@@ -524,9 +577,9 @@ export function AddExpenseForm({ groupId, members, currentUserId, initialExpense
                   }}
                   placeholder="0"
                   required
-                  className="h-12 pr-14 font-bold text-xl tracking-tight tnum"
+                  className="h-10 pr-3 sm:h-11 sm:pr-14 font-bold text-base sm:text-xl tracking-tight tnum"
                 />
-                <span className="absolute right-3.5 top-1/2 -translate-y-1/2 text-muted-foreground text-xs font-semibold">
+                <span className="absolute right-3.5 top-1/2 -translate-y-1/2 text-muted-foreground text-xs font-semibold hidden sm:inline">
                   VND
                 </span>
               </div>
@@ -539,8 +592,9 @@ export function AddExpenseForm({ groupId, members, currentUserId, initialExpense
 
             {/* Date */}
             <div className="space-y-2 flex flex-col justify-start">
-              <Label className="h-5 flex items-center">Ngày</Label>
+              <Label>Ngày</Label>
               <DatePicker
+                className="max-sm:h-10 max-sm:gap-1.5 max-sm:px-2 max-sm:text-xs"
                 value={date}
                 onChange={(newDate) => setDate(newDate || new Date())}
               />
@@ -555,41 +609,42 @@ export function AddExpenseForm({ groupId, members, currentUserId, initialExpense
               name="description"
               defaultValue={initialExpense?.description || ""}
               placeholder="Mô tả thêm..."
-              rows={2}
+              rows={1}
+              className="max-sm:min-h-10"
             />
           </div>
         </CardContent>
       </Card>
 
       {/* Funding Source Card */}
-      <Card>
-        <CardContent className="pt-6 space-y-4">
-          <div className="space-y-1">
-            <Label className="text-sm font-bold flex items-center gap-2">
-              <Wallet className="h-4 w-4 text-primary" />
+      <Card className={sectionClass}>
+        <CardContent className="space-y-2 sm:space-y-2.5">
+          <div className="space-y-0.5">
+            <Label className="text-[13px] font-bold flex items-center gap-1.5">
+              <Wallet className="h-3.5 w-3.5 text-primary" />
               Nguồn tiền chi trả *
             </Label>
-            <p className="text-xs text-muted-foreground">
-              Chọn chi phí này được trích từ nguồn tiền nào
+            <p className="hidden sm:block text-[11px] text-muted-foreground">
+              Chi phí này trích từ nguồn nào
             </p>
           </div>
 
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div className="grid grid-cols-2 gap-2">
             <button
               type="button"
               onClick={() => setFundingSource("MEMBER")}
               className={cn(
-                "p-3.5 rounded-xl border text-left transition-all cursor-pointer flex items-start gap-3",
+                "p-2.5 rounded-lg border text-left transition-all cursor-pointer flex items-start gap-2",
                 fundingSource === "MEMBER"
                   ? "border-primary bg-primary/10 text-primary shadow-xs"
                   : "border-border hover:bg-muted/50 text-muted-foreground"
               )}
             >
-              <Users className="h-5 w-5 shrink-0 mt-0.5 text-primary" />
-              <div className="space-y-1">
-                <p className="text-sm font-bold text-foreground">Cá nhân tự chi</p>
-                <p className="text-xs text-muted-foreground leading-relaxed">
-                  Một thành viên bỏ tiền túi ra thanh toán, số tiền được chia cho người tham gia và phát sinh công nợ cá nhân.
+              <Users className="h-4 w-4 shrink-0 mt-0.5 text-primary" />
+              <div>
+                <p className="text-[13px] font-bold text-foreground">Cá nhân<span className="hidden sm:inline"> tự chi</span></p>
+                <p className="hidden sm:block text-[11px] text-muted-foreground leading-snug mt-0.5">
+                  Một người ứng tiền, chia cho người tham gia và phát sinh công nợ.
                 </p>
               </div>
             </button>
@@ -598,24 +653,24 @@ export function AddExpenseForm({ groupId, members, currentUserId, initialExpense
               type="button"
               onClick={() => setFundingSource("FUND")}
               className={cn(
-                "p-3.5 rounded-xl border text-left transition-all cursor-pointer flex items-start gap-3",
+                "p-2.5 rounded-lg border text-left transition-all cursor-pointer flex items-start gap-2",
                 fundingSource === "FUND"
-                  ? "border-amber-500 bg-amber-500/10 text-amber-700 dark:text-amber-300 shadow-xs"
+                  ? "border-pending bg-pending/10 text-pending dark:text-pending shadow-xs"
                   : "border-border hover:bg-muted/50 text-muted-foreground"
               )}
             >
-              <Coins className="h-5 w-5 shrink-0 mt-0.5 text-amber-500" />
-              <div className="space-y-1">
-                <p className="text-sm font-bold text-foreground">Chi từ Quỹ nhóm</p>
-                <p className="text-xs text-muted-foreground leading-relaxed">
-                  Trích trực tiếp từ Quỹ chung của nhóm. Các thành viên tham gia không phải trả nợ cá nhân (quỹ đài thọ).
+              <Coins className="h-4 w-4 shrink-0 mt-0.5 text-pending" />
+              <div>
+                <p className="text-[13px] font-bold text-foreground">Quỹ nhóm</p>
+                <p className="hidden sm:block text-[11px] text-muted-foreground leading-snug mt-0.5">
+                  Trích từ Quỹ chung; người tham gia không phát sinh nợ cá nhân.
                 </p>
               </div>
             </button>
           </div>
 
           {fundingSource === "FUND" && (
-            <div className="p-3 rounded-xl bg-amber-500/10 border border-amber-500/20 text-xs text-amber-800 dark:text-amber-200 space-y-1">
+            <div className="p-3 rounded-xl bg-pending/10 border border-pending/20 text-xs text-pending dark:text-pending space-y-1">
               <p className="font-semibold flex items-center gap-1.5">
                 <ShieldCheck className="h-4 w-4" />
                 Lưu ý khi chi từ Quỹ nhóm:
@@ -631,14 +686,24 @@ export function AddExpenseForm({ groupId, members, currentUserId, initialExpense
       </Card>
 
       {/* Payer */}
-      <Card>
-        <CardContent className="pt-6 space-y-3">
+      <Card className={sectionClass}>
+        <CardContent className="space-y-2 sm:space-y-3">
           <Label>
             {fundingSource === "FUND"
               ? "Ai là người đã thanh toán thực tế? (Trưởng nhóm hoặc người ứng tiền túi) *"
               : "Ai là người đã trả? *"}
           </Label>
-          <div className="grid grid-cols-2 sm:grid-cols-3 gap-2">
+          <select
+            aria-label="Người trả"
+            value={paidById}
+            onChange={(event) => setPaidById(event.target.value)}
+            className="h-10 w-full truncate rounded-xl border border-input bg-card px-3 text-base focus-visible:ring-2 focus-visible:ring-ring sm:hidden"
+          >
+            {members.map((m) => (
+              <option key={m.userId} value={m.userId}>{m.displayName}</option>
+            ))}
+          </select>
+          <div className="hidden sm:grid sm:grid-cols-3 gap-2">
             {members.map((m) => (
               <button
                 key={m.userId}
@@ -666,13 +731,13 @@ export function AddExpenseForm({ groupId, members, currentUserId, initialExpense
       </Card>
 
       {/* Split type */}
-      <Card>
-        <CardContent className="pt-6 space-y-4">
+      <Card className={sectionClass}>
+        <CardContent className="space-y-2 sm:space-y-4">
           <div className="grid grid-cols-2 gap-1.5 p-1 rounded-2xl bg-muted/80 border border-border/50">
             <button
               type="button"
               onClick={() => setSplitType("EQUAL")}
-              className={`flex items-center justify-center gap-2 py-2.5 rounded-xl text-sm font-semibold transition-all cursor-pointer ${
+              className={`flex items-center justify-center gap-1 py-2.5 rounded-xl text-xs sm:gap-2 sm:text-sm font-semibold transition-all cursor-pointer ${
                 splitType === "EQUAL"
                   ? "bg-card text-foreground shadow-xs"
                   : "text-muted-foreground hover:text-foreground"
@@ -684,7 +749,7 @@ export function AddExpenseForm({ groupId, members, currentUserId, initialExpense
             <button
               type="button"
               onClick={() => setSplitType("CUSTOM")}
-              className={`flex items-center justify-center gap-2 py-2.5 rounded-xl text-sm font-semibold transition-all cursor-pointer ${
+              className={`flex items-center justify-center gap-1 py-2.5 rounded-xl text-xs sm:gap-2 sm:text-sm font-semibold transition-all cursor-pointer ${
                 splitType === "CUSTOM"
                   ? "bg-card text-foreground shadow-xs"
                   : "text-muted-foreground hover:text-foreground"
@@ -699,7 +764,7 @@ export function AddExpenseForm({ groupId, members, currentUserId, initialExpense
           
           {/* Custom mode switch */}
           {splitType === "CUSTOM" && (
-            <div className="flex items-center justify-between gap-2">
+            <div className="flex flex-wrap items-center justify-between gap-2">
               <span className="text-xs font-semibold text-muted-foreground">Chế độ chia riêng:</span>
               <div className="flex items-center gap-1.5">
                 <button
@@ -739,12 +804,14 @@ export function AddExpenseForm({ groupId, members, currentUserId, initialExpense
                 return (
                   <div
                     key={m.userId}
-                    className={`flex items-center gap-3 p-3 rounded-xl border transition-all ${
+                    className={`flex flex-wrap items-center gap-2 p-2 sm:gap-3 sm:p-3 rounded-xl border transition-all ${
                       isSelected ? "border-primary/50 bg-primary/5" : "border-border opacity-60"
                     }`}
                   >
                     <button
                       type="button"
+                      aria-label={`Chia tiền cho ${m.displayName}`}
+                      aria-pressed={isSelected}
                       onClick={() => toggleMember(m.userId)}
                       className={`w-5 h-5 rounded border-2 flex items-center justify-center shrink-0 transition-all ${
                         isSelected
@@ -754,7 +821,7 @@ export function AddExpenseForm({ groupId, members, currentUserId, initialExpense
                     >
                       {isSelected && <Check className="h-3 w-3" />}
                     </button>
-                     <Avatar className="h-7 w-7 shrink-0">
+                    <Avatar className="hidden sm:flex h-7 w-7 shrink-0">
                       {m.avatar && (
                         <AvatarImage src={m.avatar} alt={m.displayName} className="object-cover" />
                       )}
@@ -762,11 +829,20 @@ export function AddExpenseForm({ groupId, members, currentUserId, initialExpense
                         {getInitials(m.displayName)}
                       </AvatarFallback>
                     </Avatar>
-                    <span className="flex-1 text-sm font-medium">{m.displayName}</span>
+                    <span className="min-w-0 flex-1 text-sm font-medium">
+                      {m.displayName}
+                      {isSelected && parsedAmount > 0 && (splitType === "EQUAL" || customSplitSubtype === "PERCENT") && (
+                        <span className="block text-xs text-muted-foreground tnum sm:hidden">
+                          {formatVND(splitType === "EQUAL"
+                            ? getMemberEqualAmount(m.userId)
+                            : parsedAmount * (parseFloat(customPercents[m.userId]) || 0) / 100)}
+                        </span>
+                      )}
+                    </span>
                     {isSelected && (
-                      <div className="shrink-0 flex items-center gap-2">
+                      <div className="flex min-w-0 items-center justify-end gap-2">
                         {splitType === "EQUAL" ? (
-                          <div className="flex items-center gap-1.5">
+                          <div className="flex flex-wrap items-center justify-end gap-1.5">
                             {/* Bộ điều khiển số suất */}
                             <div className="flex items-center border border-border rounded-lg overflow-hidden bg-background h-8 shadow-xs">
                               <button
@@ -780,6 +856,8 @@ export function AddExpenseForm({ groupId, members, currentUserId, initialExpense
                               <div className="w-11 h-full flex items-center">
                                 <input
                                   type="text"
+                                  inputMode="decimal"
+                                  aria-label={`Số suất của ${m.displayName}`}
                                   value={memberShares[m.userId] ?? "1"}
                                   onChange={(e) => {
                                     const val = e.target.value.replace(/[^0-9.]/g, "");
@@ -802,19 +880,21 @@ export function AddExpenseForm({ groupId, members, currentUserId, initialExpense
                             </div>
                             <span className="text-[11px] text-muted-foreground font-medium">suất</span>
 
-                            <Badge variant="outline" className="text-xs font-mono ml-1 min-w-[72px] justify-end">
+                            <Badge variant="outline" className="hidden sm:inline-flex text-xs font-mono max-w-full whitespace-normal justify-end">
                               {parsedAmount > 0 ? formatVND(getMemberEqualAmount(m.userId)) : "—"}
                             </Badge>
                           </div>
                         ) : (
-                          <div className="flex items-center gap-2">
+                          <div className="flex flex-wrap items-center justify-end gap-2">
                             {customSplitSubtype === "PERCENT" && (
-                              <span className="text-[11px] text-muted-foreground font-mono">
+                              <span className="hidden sm:inline text-[11px] text-muted-foreground font-mono">
                                 ({formatVND(parsedAmount * (parseFloat(customPercents[m.userId] || "0") / 100))})
                               </span>
                             )}
                             <div className="relative">
                               <Input
+                                inputMode={customSplitSubtype === "AMOUNT" ? "numeric" : "decimal"}
+                                aria-label={`${customSplitSubtype === "AMOUNT" ? "Số tiền" : "Tỷ lệ"} của ${m.displayName}`}
                                 value={
                                   customSplitSubtype === "AMOUNT"
                                     ? (customSplits[m.userId] ? parseInt(customSplits[m.userId]).toLocaleString("vi-VN") : "")
@@ -855,7 +935,7 @@ export function AddExpenseForm({ groupId, members, currentUserId, initialExpense
 
             {/* Thông tin tổng số suất trong chế độ Chia đều */}
             {splitType === "EQUAL" && parsedAmount > 0 && totalShares > 0 && totalShares !== selectedMembers.size && (
-              <div className="flex items-center justify-between p-2.5 rounded-lg bg-primary/10 border border-primary/20 text-xs mt-3">
+              <div className="flex flex-wrap gap-1 items-center justify-between p-2.5 rounded-lg bg-primary/10 border border-primary/20 text-xs mt-3">
                 <span className="text-muted-foreground">
                   Tổng cộng: <strong className="text-foreground font-semibold">{totalShares} suất</strong> ({selectedMembers.size} người)
                 </span>
@@ -873,7 +953,7 @@ export function AddExpenseForm({ groupId, members, currentUserId, initialExpense
                     variant="outline"
                     size="sm"
                     onClick={handleAutoDistributeRemaining}
-                    className="w-full text-xs font-bold border-primary/30 text-primary hover:bg-primary/5 gap-1.5 h-9"
+                    className="w-full text-xs font-bold border-primary/30 text-primary hover:bg-primary/5 gap-1.5 h-auto min-h-10 whitespace-normal py-2"
                   >
                     <Equal className="h-3.5 w-3.5" />
                     Chia đều {formatVND(customRemaining)} còn lại cho {unassignedMembers.length} người chưa điền
@@ -884,7 +964,7 @@ export function AddExpenseForm({ groupId, members, currentUserId, initialExpense
                   className={`p-3.5 rounded-xl text-sm font-medium tnum ${
                     Math.abs(customRemaining) < 1
                       ? "bg-positive/12 text-positive"
-                      : "bg-pending/15 text-amber-700 dark:text-amber-300"
+                      : "bg-pending/15 text-pending dark:text-pending"
                   }`}
                 >
                   {Math.abs(customRemaining) < 1
@@ -899,13 +979,13 @@ export function AddExpenseForm({ groupId, members, currentUserId, initialExpense
         </CardContent>
       </Card>
 
-      <div className="flex gap-3 pt-2">
+      <div className="grid grid-cols-[1fr_2fr] gap-2 sm:grid-cols-2 sm:gap-3 pt-2">
         <Button
           type="button"
           variant="outline"
           size="lg"
-          className="flex-1 h-12 text-base font-semibold border-border hover:bg-accent"
-          onClick={() => router.back()}
+          className="h-12 px-2 text-sm sm:text-base font-semibold border-border hover:bg-accent"
+          onClick={() => (onCancel ? onCancel() : router.back())}
           disabled={loading}
         >
           Huỷ
@@ -913,7 +993,7 @@ export function AddExpenseForm({ groupId, members, currentUserId, initialExpense
         <Button 
           type="submit" 
           size="lg" 
-          className="flex-1 h-12 text-base font-semibold shadow-md gap-2" 
+          className="h-12 px-2 text-sm sm:text-base font-semibold shadow-md gap-2"
           disabled={loading}
         >
           {loading ? (

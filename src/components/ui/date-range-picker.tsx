@@ -32,7 +32,7 @@ export function DateRangePicker({
 
   React.useEffect(() => {
     const checkMobile = () => {
-      setNumberOfMonths(window.innerWidth < 640 ? 1 : 2);
+      setNumberOfMonths(window.innerWidth < 768 ? 1 : 2);
     };
     checkMobile();
     window.addEventListener("resize", checkMobile);
@@ -127,10 +127,10 @@ export function DateRangePicker({
             </span>
           )}
         </PopoverTrigger>
-        <PopoverContent className="w-auto p-0 z-50 bg-popover border border-border shadow-md rounded-lg" align="start">
-          <div className="flex flex-col sm:flex-row divide-y sm:divide-y-0 sm:divide-x divide-border">
+        <PopoverContent className="w-[min(19rem,calc(100vw-1.5rem))] sm:w-auto p-0 z-50 bg-popover border border-border shadow-md rounded-lg" align="start">
+          <div className="flex min-w-0 flex-col sm:flex-row divide-y sm:divide-y-0 sm:divide-x divide-border">
             {/* Presets List */}
-            <div className="p-3 flex flex-row sm:flex-col gap-1 overflow-x-auto sm:overflow-x-visible shrink-0 sm:w-36 bg-muted/20">
+            <div className="p-2 flex min-w-0 flex-row sm:flex-col gap-1 overflow-x-auto sm:overflow-x-visible shrink-0 sm:w-36 bg-muted/20">
               {presets.map((preset) => (
                 <Button
                   key={preset.label}
@@ -147,7 +147,7 @@ export function DateRangePicker({
               ))}
             </div>
             {/* Calendar */}
-            <div className="p-1">
+            <div className="mx-auto min-w-0 p-1">
               <Calendar
                 mode="range"
                 defaultMonth={value?.from}

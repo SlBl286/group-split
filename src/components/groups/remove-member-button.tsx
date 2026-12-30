@@ -86,7 +86,7 @@ export function RemoveMemberButton({
               </div>
 
               {hasUnsettledDebt ? (
-                <div className="p-3 rounded-lg border border-amber-500/30 bg-amber-500/10 text-amber-700 dark:text-amber-300 text-xs flex items-start gap-2">
+                <div className="p-3 rounded-lg border border-pending/30 bg-pending/10 text-pending dark:text-pending text-xs flex items-start gap-2">
                   <AlertCircle className="h-4 w-4 shrink-0 mt-0.5" />
                   <div>
                     <strong>Chưa thể xoá:</strong> Thành viên này vẫn còn công nợ chưa thanh toán hết (Dư nợ:{" "}

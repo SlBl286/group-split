@@ -35,11 +35,11 @@ export function ExpenseApproveButton({ expenseId }: ExpenseApproveButtonProps) {
   }
 
   return (
-    <div className="flex gap-1 mt-2">
+    <div className="flex items-center gap-1.5">
       <Button
-        size="sm"
-        variant="outline"
-        className="h-7 px-2 text-xs gap-1 text-emerald-600 border-emerald-300 hover:bg-emerald-50 dark:hover:bg-emerald-950"
+        size="xs"
+        variant="ghost"
+        className="gap-1 font-semibold text-positive bg-positive/10 hover:bg-positive/20 hover:text-positive border border-positive/20"
         onClick={() => handleAction("approve")}
         disabled={!!loading}
       >
@@ -51,9 +51,9 @@ export function ExpenseApproveButton({ expenseId }: ExpenseApproveButtonProps) {
         Duyệt
       </Button>
       <Button
-        size="sm"
-        variant="outline"
-        className="h-7 px-2 text-xs gap-1 text-rose-600 border-rose-300 hover:bg-rose-50 dark:hover:bg-rose-950"
+        size="xs"
+        variant="destructive"
+        className="gap-1 font-semibold"
         onClick={() => handleAction("reject")}
         disabled={!!loading}
       >

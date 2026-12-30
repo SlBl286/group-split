@@ -9,12 +9,13 @@ import { Badge } from "@/components/ui/badge";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { toast } from "sonner";
-import { Loader2, Search, ChevronDown, Check, Crown, UserCheck, ShieldCheck } from "lucide-react";
+import { Loader2, Search, ChevronDown, Check, Crown, UserCheck, ShieldCheck, Ban, Coins } from "lucide-react";
 import { getInitials } from "@/lib/utils/format";
 import { cn } from "@/lib/utils";
 
 interface Member {
   userId: string;
+  excludeFromFund?: boolean;
   user: {
     id: string;
     displayName: string;
@@ -39,6 +40,49 @@ export function FundManagerSettings({
   const [open, setOpen] = useState(false);
   const [search, setSearch] = useState("");
   const [selectedId, setSelectedId] = useState<string>(currentFundManagerId || "none");
+  const [excludedIds, setExcludedIds] = useState<Set<string>>(
+    () => new Set(members.filter((m) => m.excludeFromFund).map((m) => m.userId))
+  );
+  const [togglingId, setTogglingId] = useState<string | null>(null);
+
+  async function toggleExclude(userId: string) {
+    const willExclude = !excludedIds.has(userId);
+    setTogglingId(userId);
+    // Optimistic update
+    setExcludedIds((prev) => {
+      const next = new Set(prev);
+      if (willExclude) next.add(userId);
+      else next.delete(userId);
+      return next;
+    });
+
+    try {
+      const res = await fetch(`/api/groups/${groupId}/fund-exclusions`, {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ userId, exclude: willExclude }),
+      });
+      if (!res.ok) {
+        const data = await res.json().catch(() => ({}));
+        throw new Error(data.error || "Cập nhật thất bại");
+      }
+      toast.success(
+        willExclude ? "Đã loại khỏi cấp quỹ mặc định" : "Đã đưa lại vào danh sách cấp quỹ"
+      );
+      router.refresh();
+    } catch (err: any) {
+      // Revert
+      setExcludedIds((prev) => {
+        const next = new Set(prev);
+        if (willExclude) next.delete(userId);
+        else next.add(userId);
+        return next;
+      });
+      toast.error(err.message || "Lỗi kết nối máy chủ");
+    } finally {
+      setTogglingId(null);
+    }
+  }
 
   const selectedMember = useMemo(() => {
     if (selectedId === "none") return null;
@@ -118,7 +162,7 @@ export function FundManagerSettings({
                 </div>
               ) : (
                 <div className="flex items-center gap-2 min-w-0 flex-1 text-muted-foreground">
-                  <Crown className="h-4 w-4 text-amber-500 shrink-0" />
+                  <Crown className="h-4 w-4 text-pending shrink-0" />
                   <span className="font-medium text-foreground text-sm truncate">
                     Chưa chỉ định
                   </span>
@@ -131,7 +175,7 @@ export function FundManagerSettings({
             </PopoverTrigger>
 
             <PopoverContent
-              className="w-[var(--anchor-width)] min-w-[280px] p-0 shadow-lg border rounded-xl"
+              className="w-[var(--anchor-width)] min-w-[min(17.5rem,calc(100vw-1.5rem))] p-0 shadow-lg border rounded-xl"
               align="start"
             >
               {/* Header tìm kiếm thành viên */}
@@ -161,7 +205,7 @@ export function FundManagerSettings({
                   )}
                 >
                   <div className="flex items-center gap-2.5 min-w-0 flex-1 pr-2">
-                    <div className="w-6 h-6 rounded-full bg-amber-500/10 text-amber-600 dark:text-amber-400 flex items-center justify-center shrink-0">
+                    <div className="w-6 h-6 rounded-full bg-pending/10 text-pending dark:text-pending flex items-center justify-center shrink-0">
                       <Crown className="h-3.5 w-3.5" />
                     </div>
                     <div className="min-w-0">
@@ -239,6 +283,71 @@ export function FundManagerSettings({
             "Lưu người quản lý quỹ"
           )}
         </Button>
+
+        {/* Loại trừ thành viên khỏi cấp quỹ mặc định */}
+        <div className="pt-4 border-t space-y-3">
+          <div>
+            <h4 className="text-sm font-bold flex items-center gap-2">
+              <Coins className="h-4 w-4 text-primary" />
+              Loại trừ khỏi cấp quỹ mặc định
+            </h4>
+            <p className="text-xs text-muted-foreground mt-0.5">
+              Thành viên bị loại sẽ không được tự tích khi mở form cấp quỹ (vẫn có thể chọn lại thủ công từng lần).
+            </p>
+          </div>
+
+          <div className="space-y-1.5">
+            {members.map((m) => {
+              const isExcluded = excludedIds.has(m.userId);
+              const isBusy = togglingId === m.userId;
+              return (
+                <div
+                  key={m.userId}
+                  className="flex items-center justify-between gap-2 p-2 rounded-lg border border-border/50 bg-card"
+                >
+                  <div className="flex items-center gap-2.5 min-w-0">
+                    <Avatar className="h-7 w-7 shrink-0 border">
+                      <AvatarImage src={m.user.avatar || undefined} />
+                      <AvatarFallback className="text-[10px]">
+                        {getInitials(m.user.displayName)}
+                      </AvatarFallback>
+                    </Avatar>
+                    <div className="min-w-0">
+                      <p className="text-xs font-semibold text-foreground truncate">
+                        {m.user.displayName}
+                      </p>
+                      <p className="text-[10px] text-muted-foreground font-mono truncate">
+                        @{m.user.username}
+                      </p>
+                    </div>
+                  </div>
+                  <Button
+                    type="button"
+                    size="sm"
+                    variant={isExcluded ? "outline" : "ghost"}
+                    onClick={() => toggleExclude(m.userId)}
+                    disabled={isBusy}
+                    className={cn(
+                      "h-8 px-2.5 text-xs font-semibold gap-1 shrink-0",
+                      isExcluded
+                        ? "border-negative/40 text-negative hover:bg-negative/10"
+                        : "text-positive hover:bg-positive/10"
+                    )}
+                  >
+                    {isBusy ? (
+                      <Loader2 className="h-3.5 w-3.5 animate-spin" />
+                    ) : isExcluded ? (
+                      <Ban className="h-3.5 w-3.5" />
+                    ) : (
+                      <Check className="h-3.5 w-3.5" />
+                    )}
+                    {isExcluded ? "Đã loại" : "Được nhận"}
+                  </Button>
+                </div>
+              );
+            })}
+          </div>
+        </div>
       </CardContent>
     </Card>
   );

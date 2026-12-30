@@ -6,11 +6,10 @@ import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/com
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
-import { getInitials } from "@/lib/utils/format";
+import { GroupAvatar } from "@/components/groups/group-avatar";
 import { toast } from "sonner";
 import Link from "next/link";
-import { Loader2, Settings, Camera, SendHorizontal, HelpCircle, ExternalLink } from "lucide-react";
+import { Loader2, Settings, ExternalLink } from "lucide-react";
 import { CategorySettings } from "./category-settings";
 
 interface GroupSettingsFormProps {
@@ -19,7 +18,6 @@ interface GroupSettingsFormProps {
     name: string;
     description: string | null;
     avatar: string | null;
-    zaloChatId: string | null;
   };
 }
 
@@ -28,22 +26,6 @@ export function GroupSettingsForm({ group }: GroupSettingsFormProps) {
   const [loading, setLoading] = useState(false);
   const [name, setName] = useState(group.name);
   const [description, setDescription] = useState(group.description || "");
-  const [avatarPreview, setAvatarPreview] = useState<string | null>(group.avatar);
-  const [avatarFile, setAvatarFile] = useState<File | null>(null);
-
-  function handleAvatarChange(e: React.ChangeEvent<HTMLInputElement>) {
-    const file = e.target.files?.[0];
-    if (file) {
-      if (file.size > 5 * 1024 * 1024) {
-        toast.error("Vui lòng chọn ảnh nhỏ hơn 5MB để tối ưu dung lượng!");
-        return;
-      }
-
-      setAvatarFile(file);
-      setAvatarPreview(URL.createObjectURL(file));
-      toast.success("Đã chọn ảnh đại diện nhóm mới!");
-    }
-  }
 
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
@@ -57,9 +39,6 @@ export function GroupSettingsForm({ group }: GroupSettingsFormProps) {
     const formData = new FormData();
     formData.append("name", name.trim());
     formData.append("description", description.trim());
-    if (avatarFile) {
-      formData.append("avatar", avatarFile);
-    }
 
     try {
       const res = await fetch(`/api/groups/${group.id}`, {
@@ -76,16 +55,13 @@ export function GroupSettingsForm({ group }: GroupSettingsFormProps) {
       } else {
         toast.error(data.error || "Cập nhật thất bại");
       }
-    } catch (err) {
+    } catch {
       setLoading(false);
       toast.error("Lỗi kết nối máy chủ");
     }
   }
 
-  const hasChanges =
-    name !== group.name ||
-    description !== (group.description || "") ||
-    avatarFile !== null;
+  const hasChanges = name !== group.name || description !== (group.description || "");
 
   return (
     <div className="space-y-4">
@@ -96,37 +72,15 @@ export function GroupSettingsForm({ group }: GroupSettingsFormProps) {
             Cài đặt thông tin nhóm
           </CardTitle>
           <CardDescription className="text-xs">
-            Thay đổi ảnh đại diện, tên nhóm, mô tả và cấu hình kết nối Zalo Bot.
+            Chạm vào ảnh để đổi ảnh đại diện nhóm.
           </CardDescription>
         </CardHeader>
         <CardContent>
           <form onSubmit={handleSubmit} className="space-y-4">
             {/* Avatar and Name */}
-            <div className="flex flex-col sm:flex-row items-center gap-4">
-              <div className="relative group shrink-0">
-                <Avatar className="h-20 w-20 border-2 border-primary/20 shadow-sm">
-                  <AvatarImage src={avatarPreview || undefined} alt={name} className="object-cover" />
-                  <AvatarFallback className="bg-muted text-foreground text-xl font-bold">
-                    {getInitials(name || "G")}
-                  </AvatarFallback>
-                </Avatar>
-                <Label
-                  htmlFor="group-avatar-upload"
-                  className="absolute inset-0 flex items-center justify-center bg-black/60 text-white rounded-full opacity-0 group-hover:opacity-100 transition-opacity cursor-pointer text-xs font-semibold gap-1"
-                >
-                  <Camera className="h-4 w-4" />
-                  Thay đổi
-                </Label>
-                <input
-                  id="group-avatar-upload"
-                  type="file"
-                  accept="image/*"
-                  onChange={handleAvatarChange}
-                  className="hidden"
-                />
-              </div>
-
-              <div className="space-y-1.5 flex-1 w-full">
+            <div className="flex items-center gap-4">
+              <GroupAvatar src={group.avatar} editableGroupId={group.id} className="size-14" />
+              <div className="min-w-0 flex-1 space-y-1.5">
                 <Label htmlFor="group-name" className="text-sm font-semibold">Tên nhóm *</Label>
                 <Input
                   id="group-name"
@@ -154,7 +108,7 @@ export function GroupSettingsForm({ group }: GroupSettingsFormProps) {
             {/* Zalo Notification Setting Info Banner */}
             <div className="pt-2 border-t space-y-2">
               <div className="p-3 rounded-xl border border-blue-500/20 bg-blue-500/5 text-xs space-y-1.5">
-                <div className="flex items-center justify-between">
+                <div className="flex flex-wrap items-center justify-between gap-2">
                   <span className="font-bold text-blue-600 dark:text-blue-400 flex items-center gap-1.5">
                     💙 Thông báo Zalo Cá nhân
                   </span>

@@ -81,9 +81,9 @@ export function ProfileZaloSettings({ user }: ProfileZaloSettingsProps) {
   }
 
   return (
-    <Card className="border border-blue-500/20 bg-gradient-to-br from-blue-500/5 via-transparent to-transparent">
+    <Card className="border border-border bg-muted/30">
       <CardHeader className="pb-3">
-        <div className="flex items-center justify-between">
+        <div className="flex flex-wrap items-center justify-between">
           <CardTitle className="text-base font-bold flex items-center gap-2 text-foreground">
             <Bot className="h-5 w-5 text-blue-500" />
             Cài đặt Thông báo Zalo Cá nhân
@@ -93,7 +93,7 @@ export function ProfileZaloSettings({ user }: ProfileZaloSettingsProps) {
               <ShieldCheck className="h-3.5 w-3.5" /> Đã liên kết Zalo
             </Badge>
           ) : (
-            <Badge variant="outline" className="bg-amber-500/10 text-amber-600 border-amber-500/30 text-xs">
+            <Badge variant="outline" className="bg-pending/10 text-pending border-pending/30 text-xs">
               🟡 Chưa liên kết
             </Badge>
           )}
@@ -108,7 +108,7 @@ export function ProfileZaloSettings({ user }: ProfileZaloSettingsProps) {
           /* TRẠNG THÁI ĐÃ LIÊN KẾT */
           <div className="space-y-4">
             <div className="p-3.5 rounded-xl bg-card border space-y-2">
-              <div className="flex justify-between items-center text-xs">
+              <div className="flex flex-wrap gap-2 justify-between items-center text-xs">
                 <span className="text-muted-foreground font-semibold">Tài khoản Zalo Chat ID:</span>
                 <span className="font-mono font-bold text-blue-600 dark:text-blue-400">{user.zaloChatId}</span>
               </div>
@@ -148,7 +148,7 @@ export function ProfileZaloSettings({ user }: ProfileZaloSettingsProps) {
                 📌 2 Bước kết nối Zalo cá nhân cực kỳ dễ dàng:
               </p>
 
-              <div className="bg-muted/70 p-3 rounded-lg flex items-center justify-between gap-3">
+              <div className="bg-muted/70 p-3 rounded-lg flex flex-wrap items-center justify-between gap-3">
                 <div>
                   <span className="text-[11px] text-muted-foreground block font-semibold">Mã OTP xác thực cá nhân:</span>
                   <span className="text-2xl font-mono font-black tracking-widest text-blue-600 dark:text-blue-400">

@@ -290,7 +290,7 @@ export function PayDialog({
                   </div>
                 </button>
               ) : (
-                <div className="bg-pending/15 border border-pending/25 rounded-2xl p-3.5 flex gap-2.5 items-start text-xs text-amber-800 dark:text-amber-300">
+                <div className="bg-pending/15 border border-pending/25 rounded-2xl p-3.5 flex gap-2.5 items-start text-xs text-pending dark:text-pending">
                   <HelpCircle className="h-4 w-4 shrink-0 mt-0.5" />
                   <p className="leading-relaxed">
                     Người nhận (<strong className="font-semibold">{debt.toUserName}</strong>) chưa cấu hình tài khoản ngân hàng trong Cài đặt nên chưa thể tạo mã VietQR tự động.
@@ -349,7 +349,7 @@ export function PayDialog({
 
               {/* Thông tin chi tiết */}
               <div className="bg-muted/50 rounded-2xl p-4 space-y-2 text-xs">
-                <div className="flex justify-between items-center">
+                <div className="flex flex-wrap gap-2 justify-between items-center">
                   <span className="text-muted-foreground">Ngân hàng nhận</span>
                   <div className="flex items-center gap-1 font-semibold">
                     <span>{recipientUser.bankName}</span>
@@ -368,7 +368,7 @@ export function PayDialog({
                   </div>
                 </div>
 
-                <div className="flex justify-between items-center">
+                <div className="flex flex-wrap gap-2 justify-between items-center">
                   <span className="text-muted-foreground">Số tài khoản</span>
                   <div className="flex items-center gap-1 font-semibold font-mono">
                     <span>{recipientUser.accountNumber}</span>
@@ -387,14 +387,14 @@ export function PayDialog({
                   </div>
                 </div>
 
-                <div className="flex justify-between items-center">
+                <div className="flex flex-wrap gap-2 justify-between items-center">
                   <span className="text-muted-foreground">Chủ tài khoản</span>
                   <span className="font-semibold">{recipientUser.accountName}</span>
                 </div>
 
                 <Separator />
 
-                <div className="flex justify-between items-center">
+                <div className="flex flex-wrap gap-2 justify-between items-center">
                   <span className="text-muted-foreground">Số tiền</span>
                   <div className="flex items-center gap-1 font-bold text-rose-600 dark:text-rose-500">
                     <span>{formatVND(activePayment.amount)}</span>
@@ -413,7 +413,7 @@ export function PayDialog({
                   </div>
                 </div>
 
-                <div className="flex justify-between items-center">
+                <div className="flex flex-wrap gap-2 justify-between items-center">
                   <span className="text-muted-foreground">Nội dung CK bắt buộc</span>
                   <div className="flex items-center gap-1 font-bold text-primary font-mono">
                     <span>{transferContent}</span>
@@ -435,7 +435,7 @@ export function PayDialog({
 
               {/* Hướng dẫn tự động / thủ công */}
               {recipientUser.sepayWebhookSecret ? (
-                <div className="flex items-center justify-center gap-2 text-xs text-amber-600 dark:text-amber-500 font-semibold py-1 bg-amber-500/5 rounded-lg border border-amber-500/10 px-3">
+                <div className="flex items-center justify-center gap-2 text-xs text-pending dark:text-pending font-semibold py-1 bg-pending/5 rounded-lg border border-pending/10 px-3">
                   <Loader2 className="h-4 w-4 animate-spin shrink-0" />
                   <span>Đang chờ xử lý giao dịch...</span>
                 </div>

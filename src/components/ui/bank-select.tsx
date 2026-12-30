@@ -177,7 +177,7 @@ export function BankSelect({ value, onChange, className }: BankSelectProps) {
         <ChevronDown className="h-4 w-4 opacity-50 shrink-0 ml-2" />
       </PopoverTrigger>
 
-      <PopoverContent className="w-[var(--anchor-width)] min-w-[280px] p-0 shadow-lg border rounded-xl" align="start">
+      <PopoverContent className="w-[var(--anchor-width)] min-w-[min(17.5rem,calc(100vw-1.5rem))] p-0 shadow-lg border rounded-xl" align="start">
         {/* Search Header */}
         <div className="p-2 border-b bg-muted/30 flex items-center gap-2">
           <Search className="h-4 w-4 text-muted-foreground ml-2 shrink-0" />

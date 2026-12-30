@@ -5,6 +5,7 @@ import { writeFile, mkdir } from "fs/promises";
 import path from "path";
 import { eventEmitter } from "@/lib/events";
 import { calculateDebts } from "@/lib/debt-calculator";
+import { groupAvatarExtension } from "@/lib/group-avatar";
 
 export async function GET(
   req: NextRequest,
@@ -176,8 +177,8 @@ export async function PATCH(
       );
     }
 
-    let name: string;
-    let description: string | null = null;
+    let name: string | null;
+    let description: string | null;
     let avatarFile: File | null = null;
 
     const contentType = req.headers.get("content-type") || "";
@@ -187,24 +188,31 @@ export async function PATCH(
       description = body.description || null;
     } else {
       const formData = await req.formData();
-      name = formData.get("name") as string;
+      name = formData.get("name") as string | null;
       description = formData.get("description") as string | null;
       avatarFile = formData.get("avatar") as File | null;
     }
 
-    if (!name || name.trim() === "") {
+    const avatarOnly = name === null && avatarFile instanceof File;
+    if (!avatarOnly && (typeof name !== "string" || !name.trim())) {
       return NextResponse.json({ error: "Tên nhóm không được để trống" }, { status: 400 });
     }
 
     let avatarUrl: string | undefined = undefined;
 
     // Handle group avatar upload
-    if (avatarFile && avatarFile.size > 0 && avatarFile.name) {
+    if (avatarFile) {
+      const extension = avatarFile instanceof File && await groupAvatarExtension(avatarFile);
+      if (!extension) {
+        return NextResponse.json(
+          { error: "Chọn ảnh JPG, PNG, WebP hoặc GIF không quá 5 MB." },
+          { status: 400 }
+        );
+      }
       const uploadDir = path.join(process.cwd(), "public", "uploads");
       await mkdir(uploadDir, { recursive: true });
 
-      const fileExt = path.extname(avatarFile.name) || ".jpg";
-      const fileName = `group-${groupId}-${Date.now()}${fileExt}`;
+      const fileName = `group-${groupId}-${Date.now()}.${extension}`;
       const filePath = path.join(uploadDir, fileName);
 
       const buffer = Buffer.from(await avatarFile.arrayBuffer());
@@ -216,8 +224,7 @@ export async function PATCH(
     const updatedGroup = await prisma.group.update({
       where: { id: groupId },
       data: {
-        name: name.trim(),
-        description: description ? description.trim() : null,
+        ...(!avatarOnly && { name: name?.trim(), description: description?.trim() || null }),
         ...(avatarUrl !== undefined ? { avatar: avatarUrl } : {}),
       },
     });
@@ -225,7 +232,7 @@ export async function PATCH(
     // Notify all members via real-time SSE
     eventEmitter.emit(`group:${groupId}`, { type: "REFRESH" });
 
-    return NextResponse.json(updatedGroup, { status: 200 });
+    return NextResponse.json(avatarOnly ? { avatar: updatedGroup.avatar } : updatedGroup, { status: 200 });
   } catch (err: any) {
     console.error("Lỗi cập nhật cài đặt nhóm:", err);
     return NextResponse.json({ error: err.message || "Lỗi máy chủ" }, { status: 500 });

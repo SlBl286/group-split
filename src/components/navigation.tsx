@@ -32,11 +32,11 @@ export function BottomNav() {
   return (
     <nav
       aria-label="Điều hướng chính"
-      className="fixed bottom-0 left-0 right-0 z-50 border-t border-border/70 bg-card/90 backdrop-blur-xl supports-[backdrop-filter]:bg-card/80 md:hidden pb-[env(safe-area-inset-bottom)]"
+      className="fixed bottom-0 left-0 right-0 z-40 border-t border-border/70 bg-card/90 backdrop-blur-xl supports-[backdrop-filter]:bg-card/80 lg:hidden pb-[env(safe-area-inset-bottom)]"
     >
       <div
         className={cn(
-          "grid items-center justify-items-center h-16 px-2 gap-1",
+          "grid items-center justify-items-center h-16 px-1 gap-0.5 group-has-[[data-mobile-action]]/shell:pr-15",
           isAdmin ? "grid-cols-4" : "grid-cols-3"
         )}
       >
@@ -50,7 +50,7 @@ export function BottomNav() {
               key={item.href}
               href={item.href}
               className={cn(
-                "flex flex-col items-center justify-center gap-1 py-1.5 px-2 rounded-2xl transition-all duration-150 w-full min-h-[48px] active:scale-95",
+                "flex flex-col items-center justify-center gap-1 py-1.5 px-0.5 rounded-2xl transition-all duration-150 w-full min-h-[48px] active:scale-95",
                 isActive
                   ? "text-primary bg-primary/10 font-semibold"
                   : "text-muted-foreground hover:text-foreground hover:bg-muted/60 font-medium"
@@ -145,6 +145,57 @@ export function Sidebar() {
   );
 }
 
+export function TopNav() {
+  const pathname = usePathname();
+  const { data: session } = useSession();
+  const user = session?.user as any;
+  const isAdmin = user?.username === "qy286" || user?.role === "ADMIN";
+
+  const items = [
+    { href: "/dashboard", label: "Tổng quan", icon: LayoutDashboard },
+    { href: "/groups", label: "Nhóm chi tiêu", icon: Users },
+    { href: "/notifications", label: "Thông báo", icon: Bell },
+    { href: "/settings", label: "Cài đặt", icon: Settings },
+    ...(isAdmin
+      ? [{ href: "/admin", label: "Quản trị", icon: ShieldCheck }]
+      : []),
+  ];
+
+  return (
+    <nav
+      aria-label="Điều hướng chính"
+      className="hidden lg:flex items-center gap-1"
+    >
+      {items.map((item) => {
+        const Icon = item.icon;
+        const isActive =
+          pathname === item.href ||
+          (item.href !== "/dashboard" && pathname.startsWith(item.href));
+        return (
+          <Link
+            key={item.href}
+            href={item.href}
+            className={cn(
+              "flex items-center gap-2 whitespace-nowrap px-2 xl:px-3 py-2 rounded-xl text-sm transition-all duration-150",
+              isActive
+                ? "bg-primary/10 text-primary font-semibold"
+                : "text-muted-foreground hover:text-foreground hover:bg-muted/70 font-medium"
+            )}
+          >
+            <Icon
+              className={cn(
+                "h-[18px] w-[18px] shrink-0",
+                isActive && "stroke-[2.2]"
+              )}
+            />
+            <span>{item.label}</span>
+          </Link>
+        );
+      })}
+    </nav>
+  );
+}
+
 export function FloatingCreateGroupButton() {
   const pathname = usePathname();
 
@@ -162,19 +213,22 @@ export function FloatingCreateGroupButton() {
   const isGroupDetail =
     groupMatch && groupMatch[1] !== "new" && groupMatch[1] !== "join";
 
-  const href = isGroupDetail
-    ? `/groups/${groupMatch[1]}/expenses/new`
-    : "/groups/new";
-  const label = isGroupDetail ? "Thêm hóa đơn" : "Tạo nhóm mới";
+  // Ở trang chi tiết nhóm, FAB "Thêm hóa đơn" (mở popup) do chính trang render,
+  // nên ẩn FAB toàn cục tại đây để không điều hướng sang trang riêng.
+  if (isGroupDetail) return null;
+
+  const href = "/groups/new";
+  const label = "Tạo nhóm mới";
 
   return (
     <Link
       href={href}
-      className="fixed bottom-20 right-4 md:bottom-6 md:right-6 z-30 flex items-center justify-center w-13 h-13 md:w-auto md:h-11 md:px-4.5 rounded-full bg-primary text-primary-foreground shadow-[0_6px_20px_rgba(37,99,235,0.28)] hover:bg-primary/92 hover:shadow-[0_8px_24px_rgba(37,99,235,0.36)] active:scale-95 transition-all duration-150 focus:outline-none focus-visible:ring-3 focus-visible:ring-ring/40 gap-2 group/fab"
+      data-mobile-action=""
+      className="fixed bottom-[calc(0.5rem+env(safe-area-inset-bottom))] right-2 lg:bottom-6 lg:right-6 z-45 lg:z-30 flex items-center justify-center size-12 lg:w-auto lg:h-11 lg:px-4.5 rounded-full bg-primary text-primary-foreground shadow-[0_6px_20px_rgba(40,50,35,0.28)] hover:bg-primary/92 hover:shadow-[0_8px_24px_rgba(40,50,35,0.36)] active:scale-95 transition-all duration-150 focus:outline-none focus-visible:ring-3 focus-visible:ring-ring/40 gap-2 group/fab"
       aria-label={label}
     >
       <Plus className="h-5 w-5 md:h-4 md:w-4 stroke-[2.5] transition-transform group-hover/fab:rotate-90 duration-200" />
-      <span className="hidden md:inline text-sm font-semibold tracking-tight">
+      <span className="hidden lg:inline text-sm font-semibold tracking-tight">
         {label}
       </span>
     </Link>

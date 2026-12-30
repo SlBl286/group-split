@@ -114,10 +114,10 @@ export function SepayWizardDialog({
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="sm:max-w-4xl max-h-[90vh] overflow-y-auto p-5 sm:p-7 gap-6 border-border">
+      <DialogContent className="sm:max-w-4xl gap-4 sm:gap-6 border-border">
         {/* Header */}
         <DialogHeader className="space-y-1.5 border-b pb-4">
-          <div className="flex items-center justify-between">
+          <div className="flex flex-wrap gap-2 items-center justify-between">
             <Badge variant="secondary" className="px-2.5 py-0.5 text-xs font-medium gap-1 text-muted-foreground">
               <Zap className="h-3.5 w-3.5" /> Hướng dẫn tích hợp SePay
             </Badge>
@@ -166,7 +166,7 @@ export function SepayWizardDialog({
               );
             })}
           </div>
-          <div className="flex justify-between text-[11px] text-muted-foreground px-0.5 font-medium">
+          <div className="grid grid-cols-4 gap-2 text-center text-[11px] text-muted-foreground px-0.5 font-medium">
             <span className={currentStep === 1 ? "font-bold text-foreground" : ""}>1. Tạo TK</span>
             <span className={currentStep === 2 ? "font-bold text-foreground" : ""}>2. Ngân hàng</span>
             <span className={currentStep === 3 ? "font-bold text-foreground" : ""}>3. Webhook</span>
@@ -424,28 +424,28 @@ export function SepayWizardDialog({
 
               <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                 <div className="bg-card border rounded-xl divide-y text-xs">
-                  <div className="p-3 flex items-center justify-between">
+                  <div className="p-3 flex flex-wrap gap-2 items-center justify-between">
                     <span className="text-muted-foreground">Ngân hàng:</span>
                     <span className="font-semibold text-foreground">{bankName || "Chưa chọn"}</span>
                   </div>
-                  <div className="p-3 flex items-center justify-between">
+                  <div className="p-3 flex flex-wrap gap-2 items-center justify-between">
                     <span className="text-muted-foreground">Số tài khoản:</span>
                     <span className="font-mono font-semibold text-foreground">{accountNumber || "Chưa nhập"}</span>
                   </div>
-                  <div className="p-3 flex items-center justify-between">
+                  <div className="p-3 flex flex-wrap gap-2 items-center justify-between">
                     <span className="text-muted-foreground">Chủ tài khoản:</span>
                     <span className="font-mono font-semibold text-foreground uppercase">{accountName || "Chưa nhập"}</span>
                   </div>
                 </div>
 
                 <div className="bg-card border rounded-xl divide-y text-xs">
-                  <div className="p-3 flex items-center justify-between">
+                  <div className="p-3 flex flex-wrap gap-2 items-center justify-between">
                     <span className="text-muted-foreground">Webhook URL:</span>
                     <Badge variant="outline" className="font-mono text-[10px] max-w-[180px] truncate">
                       {webhookUrl}
                     </Badge>
                   </div>
-                  <div className="p-3 flex items-center justify-between">
+                  <div className="p-3 flex flex-wrap gap-2 items-center justify-between">
                     <span className="text-muted-foreground">Secret Key:</span>
                     {sepaySecret ? (
                       <Badge variant="secondary" className="gap-1 text-[10px] text-emerald-600 dark:text-emerald-400">
@@ -472,7 +472,7 @@ export function SepayWizardDialog({
         </div>
 
         {/* Footer Navigation */}
-        <DialogFooter className="flex flex-row items-center justify-between border-t pt-4 gap-2">
+        <DialogFooter className="sm:items-center sm:justify-between border-t pt-4 gap-2">
           {currentStep > 1 ? (
             <Button
               type="button"
@@ -491,7 +491,7 @@ export function SepayWizardDialog({
             <Button
               type="button"
               onClick={handleNext}
-              className="h-9 px-4 text-xs font-semibold gap-1 ml-auto"
+              className="h-9 px-4 text-xs font-semibold gap-1 sm:ml-auto"
             >
               Tiếp theo <ChevronRight className="h-3.5 w-3.5" />
             </Button>
@@ -500,7 +500,7 @@ export function SepayWizardDialog({
               type="button"
               onClick={handleFinishAndSave}
               disabled={loading || !isStep2Valid || !isStep3Valid}
-              className="h-9 px-5 text-xs font-semibold bg-emerald-600 hover:bg-emerald-700 text-white gap-1.5 ml-auto"
+              className="h-9 px-5 text-xs font-semibold bg-emerald-600 hover:bg-emerald-700 text-white gap-1.5 sm:ml-auto"
             >
               <CheckCircle2 className="h-3.5 w-3.5" />
               {loading ? "Đang lưu cài đặt..." : "Hoàn tất & Lưu cài đặt"}

@@ -6,6 +6,7 @@ import { Input } from "@/components/ui/input";
 import { Badge } from "@/components/ui/badge";
 import { Search, ChevronDown, Check, Tag, FolderTree } from "lucide-react";
 import { cn } from "@/lib/utils";
+import { CategoryIcon } from "@/lib/category-icon";
 
 export interface Category {
   id: string;
@@ -98,8 +99,8 @@ export function CategorySelectDropdown({
       >
         {selectedCategory ? (
           <div className="flex items-center gap-2.5 min-w-0 flex-1">
-            <span className="text-xl shrink-0 leading-none">
-              {selectedCategory.icon || "📦"}
+            <span className="shrink-0 leading-none flex items-center">
+              <CategoryIcon icon={selectedCategory.icon} size={20} />
             </span>
             <div className="flex items-center gap-2 truncate text-left">
               <span className="font-bold text-foreground text-sm truncate">
@@ -125,7 +126,7 @@ export function CategorySelectDropdown({
       </PopoverTrigger>
 
       <PopoverContent
-        className="w-[var(--anchor-width)] min-w-[280px] p-0 shadow-lg border rounded-xl"
+        className="w-[var(--anchor-width)] min-w-[min(17.5rem,calc(100vw-1.5rem))] p-0 shadow-lg border rounded-xl"
         align="start"
       >
         {/* Search Header - Tương tự BankSelect */}
@@ -170,7 +171,7 @@ export function CategorySelectDropdown({
                     )}
                   >
                     <div className="flex items-center gap-2 truncate pr-2">
-                      <span className="text-base shrink-0">{parent.icon}</span>
+                      <span className="shrink-0 flex items-center"><CategoryIcon icon={parent.icon} size={16} /></span>
                       <span className="truncate">{parent.name}</span>
                     </div>
                     {isParentSelected && <Check className="h-4 w-4 text-primary shrink-0" />}
@@ -196,7 +197,7 @@ export function CategorySelectDropdown({
                             )}
                           >
                             <div className="flex items-center gap-2 truncate pr-2">
-                              <span className="text-sm shrink-0">{child.icon}</span>
+                              <span className="shrink-0 flex items-center"><CategoryIcon icon={child.icon} size={14} /></span>
                               <span className="truncate">{child.name}</span>
                             </div>
                             {isChildSelected && (
