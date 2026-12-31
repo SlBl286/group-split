@@ -19,14 +19,7 @@ export const metadata: Metadata = {
   description:
     "Ứng dụng theo dõi chi tiêu nhóm, chia hoá đơn và quản lý dư nợ giữa bạn bè.",
   keywords: ["chia tiền", "nhóm", "theo dõi chi tiêu", "group split"],
-  icons: {
-    icon: [
-      { url: "/logo.ico", sizes: "any" },
-      { url: "/logo.png", type: "image/png" },
-    ],
-    shortcut: "/logo.ico",
-    apple: "/logo.png",
-  },
+  // Icon dùng file-convention trong app/: favicon.ico, icon.png, apple-icon.tsx
 };
 
 export default async function RootLayout({

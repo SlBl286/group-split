@@ -35,8 +35,14 @@ const authHandler = auth(async (req) => {
     pathname.endsWith(".png") ||
     pathname.endsWith(".ico") ||
     pathname.endsWith(".svg");
+  // Icon tự sinh bằng code (next/og) — route không có đuôi file, phải cho qua
+  const isMetadataIcon =
+    pathname === "/apple-icon" ||
+    pathname.startsWith("/apple-icon/") ||
+    pathname === "/icon" ||
+    pathname.startsWith("/icon/");
 
-  if (isApiAuth || isStaticFile) return response;
+  if (isApiAuth || isStaticFile || isMetadataIcon) return response;
   if (isPublicRoute || isInviteRoute || isWebhookRoute || isUploadsRoute) {
     return response;
   }
